@@ -94,7 +94,7 @@ Schema, fields, constraints, relationships, and local MongoDB results are in [do
 npm test
 ```
 
-Milestone E's offline run of `npm test` passed 23 checks and skipped the 11 opt-in database cases; separately, all 11 integration cases passed against the isolated local replica set. Default and expanded seed modes were verified locally. Atlas and Compass are not configured yet; follow [docs/COMPASS_GUIDE.md](docs/COMPASS_GUIDE.md) for the manual setup and [docs/TESTING.md](docs/TESTING.md) for local regression commands. Browser layout and trailer playback remain manual.
+Milestone E's offline run of `npm test` passed 23 checks and skipped the 11 opt-in database cases; separately, all 11 integration cases passed against the isolated local replica set. Default and expanded seed modes were verified locally. The separate Netflix Clone Atlas environment (`Netflix Clone` / `netflix-clone-cluster` / `netflix_clone_db`) remains pending; follow [docs/COMPASS_GUIDE.md](docs/COMPASS_GUIDE.md) for setup and [docs/TESTING.md](docs/TESTING.md) for local regression commands. Browser layout and trailer playback remain manual.
 
 ## Security and content policy
 

@@ -2,41 +2,41 @@
 
 ## Status on 2026-12-07
 
-- No Atlas project, cluster, connection URI, or database credentials are configured in this checkout. No Atlas account was accessed and no remote database was queried or changed.
+- Milestone F.1 target: a separate Atlas project named **Netflix Clone**, cluster `netflix-clone-cluster` (M0 Free), database `netflix_clone_db`, and dedicated user `netflix_app_user`. Setup and connection remain pending; no Hostel Management System project or resource has been accessed.
 - MongoDB Compass is not installed in the checked Windows locations. Install the full Windows Compass edition from the [official MongoDB download page](https://www.mongodb.com/try/download/compass); the Readonly edition cannot complete the required inserts/updates/deletes.
-- `.env` was absent. A private, Git-ignored `.env` has been prepared with the current safe placeholders and a locally generated 64-character random `SESSION_SECRET`; its `MONGODB_URI` remains a placeholder. Replace only that URI when Atlas setup is complete. Never send the URI, password, or session secret in chat or screenshots.
+- A private, Git-ignored `.env` exists. Its URI is a placeholder until the Netflix Clone cluster is configured; the session secret is generated separately for this project. Never send the URI, password, or session secret in chat or screenshots.
 - The instructor photos require a server-rendered Express/EJS MVC app and a MongoDB Atlas/Compass exercise: collection design, fields/rules/references, 5–10 realistic documents per collection, query work, and screenshots. The selected course data is 10 titles, 5 users, 5 watchlists.
 - Local Milestone E verified the sample seed separately. No Atlas result is implied by that local verification.
 
 ## 1. Create the Atlas project and free cluster
 
 1. In your browser, sign in at [MongoDB Atlas](https://cloud.mongodb.com/) with your existing account. Atlas account users and database users are separate identities.
-2. Create a new project named **Screen Shelf**. Keep it separate from Hostel Management System projects/databases.
+2. Create a new project named **Netflix Clone**. Keep it separate from the Hostel Management System project; do not open, inspect, reuse, or change that project's resources.
 3. Choose **Create** and select the option explicitly labeled **Free** (currently Atlas calls this an M0 Free cluster). Choose a provider and the closest region Atlas currently offers for Free clusters. Atlas exposes only a subset of regions for Free; stop if the UI offers only a paid tier. Do not enable optional paid backup features or accept an upgrade. Atlas documents one Free cluster per project. [Free cluster setup and current limits](https://www.mongodb.com/docs/atlas/tutorial/deploy-free-tier-cluster/), [Free cluster limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/).
-4. Name the cluster `ScreenShelf` if available. Wait for deployment to finish.
-5. Under **Security → Database & Network Access → Database Users**, create a new SCRAM username for this app and a strong unique password. Assign the built-in **readWrite** role on database `screen_shelf_course` only; do not use `Atlas admin`, `dbAdmin`, `readWriteAnyDatabase`, or `userAdmin`. If the UI offers **Restrict Access to Specific Clusters**, select only this cluster. `readWrite` supplies the app's collection read/write and index creation needs without cluster/user administration. [Atlas database users and roles](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/), [readWrite role actions](https://www.mongodb.com/docs/manual/reference/built-in-roles/).
-6. Under **Security → Network Access → IP Access List**, select **Add My Current IP Address**. Add only the IP used by this computer, preferably as a temporary one-week entry if the UI offers that duration. Do not add `0.0.0.0/0`; MongoDB warns that a `/0` entry permits access from anywhere. [Atlas IP access lists](https://www.mongodb.com/docs/atlas/security/ip-access-list/).
-7. In the cluster's **Connect → Drivers → Node.js** dialog, copy the URI locally. Select a driver version compatible with the installed Mongoose/Node packages. Set its path to `/screen_shelf_course` and keep the query options Atlas supplies. Do not paste the URI into chat.
+4. Name the cluster exactly `netflix-clone-cluster`. If Atlas says the account/project cannot create an M0 Free cluster, stop and report that blocker; do not choose a paid tier or modify the Hostel Management System cluster. Wait for deployment to finish.
+5. Under **Security → Database & Network Access → Database Users**, create username `netflix_app_user` with a new, unique, generated password. Assign only built-in **readWrite** on database `netflix_clone_db`; do not use `Atlas admin`, `dbAdmin`, `readWriteAnyDatabase`, or `userAdmin`. If offered **Restrict Access to Specific Clusters**, select only `netflix-clone-cluster`. Save the password in your password manager. [Atlas database users and roles](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/), [readWrite role actions](https://www.mongodb.com/docs/manual/reference/built-in-roles/).
+6. In this new project's **Security → Network Access → IP Access List**, select **Add My Current IP Address**. This project has its own access list; do not copy or edit the Hostel Management System project's rules. Add only this computer's current IP, preferably as a temporary one-week entry if Atlas offers it. Do not add `0.0.0.0/0`. [Atlas IP access lists](https://www.mongodb.com/docs/atlas/security/ip-access-list/).
+7. In the cluster's **Connect → Drivers → Node.js** dialog, copy the URI locally. Select a driver version compatible with the installed Mongoose/Node packages. Set its path to `/netflix_clone_db` and keep the query options Atlas supplies. Do not paste the URI into chat.
 
-The sample URI shape is `mongodb+srv://<dbUser>:<encodedPassword>@<cluster-host>/screen_shelf_course?retryWrites=true&w=majority`. This is a template, not a working credential. If a username/password contains URI-reserved characters such as `: / ? # [ ] @ ! $ & ' ( ) * , ; = %` or spaces, percent-encode those characters in the credential portion only; do not encode the entire URI. For example, `@` becomes `%40` and `#` becomes `%23`. MongoDB's [connection troubleshooting guide](https://www.mongodb.com/docs/atlas/troubleshoot-connection/) lists the reserved characters. Keep the unencoded password only in your password manager; keep the URI only in the ignored `.env` or a local secure store.
+The URI must use username `netflix_app_user` and path `/netflix_clone_db`. This is a new URI for this project's cluster, not the Hostel Management System URI. If the password contains URI-reserved characters, percent-encode those characters in the URI credential portion only; do not encode the entire URI. Keep the password in your password manager and the URI only in the ignored local `.env`. Never paste either into chat.
 
 ## 2. Configure the application privately
 
 The source uses `MONGODB_URI`, `SESSION_SECRET`, `PORT`, `NODE_ENV`, and optionally `TRUST_PROXY`. `server.js` loads `.env`; `config/db.js` connects Mongoose; `app.js` uses `MONGODB_URI` for `connect-mongo` sessions. The existing local integration suite uses separate `SCREEN_SHELF_TEST_*` values and rejects remote/Atlas hosts. Never point that suite at Atlas.
 
-The ignored `.env` already exists. Open it locally:
+The ignored `.env` already exists. Open it locally only after the new cluster and database user are ready:
 
 ```powershell
 notepad .env
 ```
 
-Replace the placeholder `MONGODB_URI` with your own URI for `screen_shelf_course`. Keep `PORT=3000`, `NODE_ENV=development`, and the generated `SESSION_SECRET`. Do not copy `.env.example` over `.env` after this; it would replace the private session secret with a placeholder. Confirm the file remains ignored:
+Replace the placeholder `MONGODB_URI` with the URI copied from **Netflix Clone → netflix-clone-cluster**. Confirm it uses `netflix_app_user` and `/netflix_clone_db`. Keep `PORT=3000`, `NODE_ENV=development`, and this project's new generated `SESSION_SECRET`. Do not copy `.env.example` over `.env` after this. Confirm it remains ignored:
 
 ```powershell
 git check-ignore .env
 ```
 
-This should print `.env`. Do not use `Get-Content .env`, `Write-Output $env:MONGODB_URI`, or screenshots of the URI. If you replace the session secret, generate another locally without printing it:
+This should print `.env`. Do not use `Get-Content .env`, `Write-Output $env:MONGODB_URI`, or screenshots of the URI. If you need to regenerate the session secret, generate it locally without printing it:
 
 ```powershell
 $bytes = New-Object byte[] 48
@@ -55,16 +55,16 @@ After the URI is configured, run:
 node scripts/checkAtlasConnection.js
 ```
 
-The check refuses any database name except `screen_shelf_course` and any host outside `*.mongodb.net`. It performs a ping, reads `hello` topology information, lists existing collection names, inspects existing required unique indexes where collections exist, starts/ends a driver session, and prints no connection string. It does not create collections/indexes or write records. With a fresh cluster, an empty collection list and missing indexes are expected before Compass setup. The `hello` fields indicate replica-set/session and transaction topology eligibility; they do not execute or prove a transaction commit. Transaction behavior was verified locally in Milestone E.
+The check refuses any database name except `netflix_clone_db` and any host outside `*.mongodb.net`. It verifies the actual connected database and checks that Atlas reports exactly one authenticated role: `readWrite` on `netflix_clone_db`. It performs a ping, reads `hello` topology information, lists existing collection names, inspects existing required unique indexes where collections exist, starts/ends a driver session, and prints no URI, password, or username. It makes no database writes. With a fresh cluster, an empty collection list and missing indexes are expected. Replica-set and logical-session values indicate transaction topology eligibility; they do not execute or prove a transaction commit.
 
 ## 3. Connect MongoDB Compass
 
 Compass was not found installed. Install the full edition from the [official download page](https://www.mongodb.com/try/download/compass). In Atlas, open **Connect → Compass** and copy the Compass connection string. In Compass:
 
 1. Open **New Connection** and paste the URI in the local dialog.
-2. Name it `Screen Shelf Atlas` if desired. Do not save credentials in Compass if you share this Windows account; choose **Connect** without saving when possible.
+2. Name it `Netflix Clone Atlas` if desired. Do not save credentials in Compass if you share this Windows account; choose **Connect** without saving when possible.
 3. Click **Connect**. If you edit the URI in the form, Compass may show credentials in plaintext; use **Advanced Connection Options → Authentication** to change credentials without displaying the password. Do not capture connection dialogs. [Compass Atlas connection steps](https://www.mongodb.com/docs/atlas/compass-connection/), [Compass connection safety and options](https://www.mongodb.com/docs/compass/connect/).
-4. Select database `screen_shelf_course`. If it does not exist, create it with the first collection `titles` using Compass **Create Database**. If it already exists or has records, stop before importing: record the existing counts and do not drop, clear, or duplicate them.
+4. Select database `netflix_clone_db`. If it does not exist, create it with the first collection `titles` using Compass **Create Database**. If it already exists or has records, stop before importing: record the existing counts and do not drop, clear, or duplicate them.
 
 ## 4. Insert the course documents manually
 
@@ -77,7 +77,7 @@ For the instructor's *manual document entry* requirement, insert each document s
 3. Create `watchlists` and insert its five objects from `watchlists.sample.json` only after the referenced users and titles exist.
 4. Refresh Compass and check counts: titles 10 (five `movie`, five `tv`), users 5, watchlists 5. Filters for linked IDs should find exactly one matching user and title for each watchlist. Compass JSON insert supports Extended JSON BSON wrappers such as `$oid` and `$date`. If the instructor permits bulk import, Compass **Add Data → Import JSON or CSV File** also accepts JSON arrays; confirm with the instructor whether bulk import satisfies the manual-entry requirement before using it. [Compass Insert Documents](https://www.mongodb.com/docs/compass/documents/insert/), [Compass JSON import](https://www.mongodb.com/docs/compass/import-export/).
 
-**Do not run `npm run seed` against this Atlas course database before the Compass exercise.** The existing seed requires a database name containing `dev`; it is intended for the separate local development databases, not `screen_shelf_course`. No sample data has been inserted into Atlas.
+**Do not run `npm run seed` against this Atlas course database before the Compass exercise.** The existing seed requires a database name containing `dev`; it is intended for the separate local development databases, not `netflix_clone_db`. No sample data has been inserted into Atlas.
 
 ### Create and verify indexes before the application writes
 
@@ -143,7 +143,7 @@ The script's actual success message will indicate whether an account was created
 Capture real screenshots yourself after the corresponding task succeeds. Use a window crop that excludes browser address bars and system notifications; never show the URI, password, session cookie, or hash.
 
 1. Atlas project and Free cluster overview, with no credentials visible.
-2. Connected Compass sidebar and the `screen_shelf_course` database.
+2. Connected Compass sidebar and the `netflix_clone_db` database.
 3. Collections list and counts: titles 10, users 5, watchlists 5.
 4. Titles list filtered to `type: "movie"` (5 results).
 5. Titles list filtered to `type: "tv"` (5 results).
@@ -161,7 +161,7 @@ Take user collection screenshots only with a projection such as `{ name: 1, emai
 
 - **IP not on access list / server selection timeout:** recheck that Atlas contains this computer's current public IP. Add only that address; networks may change.
 - **Authentication failed:** confirm the database username/password (not Atlas website login), percent-encode reserved characters in the URI credential section, and ensure the user is assigned on this project.
-- **Authentication succeeds but access denied:** confirm `readWrite` is assigned to `screen_shelf_course` and Compass/application use that same URI database path.
+- **Authentication succeeds but access denied:** confirm `readWrite` is assigned to `netflix_clone_db` and Compass/application use that same URI database path.
 - **SRV/DNS lookup failure:** check the copied SRV hostname, network DNS, and Atlas cluster status. Do not disable TLS verification.
 - **Missing unique index:** inspect duplicates first. Build the required unique index in Compass; do not start normal app writes until it exists.
 - **Collection list empty:** on a new Atlas database this is expected until Compass creates collections and inserts documents.

@@ -2,7 +2,7 @@ require('dotenv').config();
 const crypto=require('node:crypto');
 const bcrypt=require('bcryptjs');
 const mongoose=require('mongoose');
-const {connectDatabase}=require('../config/db');
+const {connectDatabase,isLoopbackHost}=require('../config/db');
 const User=require('../models/User');
 const Title=require('../models/Title');
 const Watchlist=require('../models/Watchlist');
@@ -36,6 +36,7 @@ function validateSeedTarget(env=process.env){
  let parsedUri;
  try{parsedUri=new URL(uri);databaseName=decodeURIComponent(parsedUri.pathname.replace(/^\//,''));}catch{throw new Error('MONGODB_URI must be a valid MongoDB URL.');}
  if(!['mongodb:','mongodb+srv:'].includes(parsedUri.protocol)||!databaseName||!/^[-a-z0-9_]+$/i.test(databaseName))throw new Error('MONGODB_URI must name one MongoDB database.');
+ if(!isLoopbackHost(parsedUri.hostname))throw new Error('Refusing to seed a remote database; development seeding is local-only.');
  if(!/(?:^|[-_])dev(?:[-_]|$)/i.test(databaseName))throw new Error('Database name must visibly include dev (for example screen_shelf_dev).');
  if(!env.SEED_DATABASE_NAME||env.SEED_DATABASE_NAME!==databaseName)throw new Error('SEED_DATABASE_NAME must be explicitly set and match the database name in MONGODB_URI.');
  if(env.CONFIRM_DEVELOPMENT_SEED!==`I_AM_SEEDING_${databaseName}`)throw new Error(`Set CONFIRM_DEVELOPMENT_SEED=I_AM_SEEDING_${databaseName} to confirm this development database.`);

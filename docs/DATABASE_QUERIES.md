@@ -1,6 +1,6 @@
 # MongoDB Compass query and CRUD exercise
 
-Use these examples after manually populating `screen_shelf_course` in Compass. The expected outcomes below are derived from the prepared course sample files, not from an Atlas query; Atlas has not been connected in this milestone. Sample ObjectIds are fixed values in `docs/compass/*.sample.json`.
+Use these examples after manually populating `netflix_clone_db` in Compass. The expected outcomes below are derived from the prepared course sample files, not from an Atlas query; Atlas has not been connected in this milestone. Sample ObjectIds are fixed values in `docs/compass/*.sample.json`.
 
 In Compass, select a collection, enter the MongoDB expression into **Filter**, optionally enter the listed documents under **Options → Sort** and **Project**, then click **Find**. Field names and case matter (`genres`, `releaseYear`, `trailerVideoId`, `user`, `title`). Compass query expressions use shell notation such as `ObjectId("...")`.
 

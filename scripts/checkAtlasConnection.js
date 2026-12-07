@@ -1,15 +1,18 @@
 require('dotenv').config();
 const mongoose=require('mongoose');
 
-const expectedDatabase='screen_shelf_course';
+const expectedDatabase='netflix_clone_db';
+const expectedClusterPrefix='netflix-clone-cluster.';
+const expectedUsername='netflix_app_user';
+const expectedRole={role:'readWrite',db:expectedDatabase};
 
 async function checkAtlasConnection(){
  const uri=process.env.MONGODB_URI||'';
  let parsed;
  try{parsed=new URL(uri);}catch{throw new Error('MONGODB_URI is missing or invalid.');}
  const database=decodeURIComponent(parsed.pathname.replace(/^\//,''));
- if(!['mongodb:','mongodb+srv:'].includes(parsed.protocol)||database!==expectedDatabase||!parsed.hostname.endsWith('.mongodb.net')){
-  throw new Error('Refusing connection: configure an Atlas URI for the screen_shelf_course database.');
+ if(!['mongodb:','mongodb+srv:'].includes(parsed.protocol)||database!==expectedDatabase||!parsed.hostname.toLowerCase().endsWith('.mongodb.net')||!parsed.hostname.toLowerCase().startsWith(expectedClusterPrefix)){
+  throw new Error('Refusing connection: configure the approved Netflix Clone Atlas URI for netflix_clone_db.');
  }
 
  await mongoose.connect(uri,{serverSelectionTimeoutMS:10000,autoIndex:false});
@@ -19,6 +22,11 @@ async function checkAtlasConnection(){
   db.admin().command({hello:1}),
   db.listCollections({}, {nameOnly:true}).toArray()
  ]);
+ const connectionStatus=await db.admin().command({connectionStatus:1,showPrivileges:true});
+ const users=connectionStatus.authInfo?.authenticatedUsers||[];
+ const roles=connectionStatus.authInfo?.authenticatedUserRoles||[];
+ const databaseUserVerified=users.length===1&&users[0].user===expectedUsername;
+ const databaseUserScopeVerified=roles.length===1&&roles[0].role===expectedRole.role&&roles[0].db===expectedRole.db;
  const names=new Set(collections.map(collection=>collection.name));
  const indexResults={};
  const expected={
@@ -37,6 +45,9 @@ async function checkAtlasConnection(){
  console.log(JSON.stringify({
   connected:ping.ok===1,
   database:mongoose.connection.name,
+  databaseNameVerified:mongoose.connection.name===expectedDatabase,
+  databaseUserVerified,
+  databaseUserScopeVerified,
   readyState:mongoose.connection.readyState,
   replicaSet:Boolean(hello.setName),
   logicalSessions:hello.logicalSessionTimeoutMinutes!=null,
@@ -46,6 +57,9 @@ async function checkAtlasConnection(){
   requiredUniqueIndexes:indexResults,
   writesPerformed:false
  },null,2));
+ if(mongoose.connection.name!==expectedDatabase)throw new Error('Connected database did not match netflix_clone_db.');
+ if(!databaseUserVerified)throw new Error('Authenticated database user did not match netflix_app_user.');
+ if(!databaseUserScopeVerified)throw new Error('Authenticated database user does not have exactly readWrite on netflix_clone_db.');
 }
 
 checkAtlasConnection().catch(error=>{

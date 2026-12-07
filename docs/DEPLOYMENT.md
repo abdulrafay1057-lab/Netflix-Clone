@@ -4,11 +4,11 @@ Deployment has not been performed. It requires the student's Atlas and hosting a
 
 ## Prepare the database
 
-1. Create a separate Atlas project for Screen Shelf and a Free cluster if it is available. Use the course logical database name `screen_shelf_course`; do not reuse Hostel Management System resources.
-2. Create a dedicated database user with `readWrite` only on `screen_shelf_course` and allow only the required current IPs. Avoid broad network access.
+1. Create the separate Atlas project `Netflix Clone` and cluster `netflix-clone-cluster` on M0 Free, if Atlas confirms it is available. Use the logical database name `netflix_clone_db`; do not reuse or access Hostel Management System resources.
+2. Create dedicated user `netflix_app_user` with `readWrite` only on `netflix_clone_db`. Configure a project-specific IP access list with only required current IPs; never use `0.0.0.0/0`.
 3. Copy the Atlas SRV URI. Keep its username/password private and URL-encode special characters.
 4. Add `MONGODB_URI` to the hosting provider's environment settings. Do not commit `.env`.
-5. For the course exercise, create the initial 10 titles, 5 users and 5 watchlists through Compass as instructed in `COMPASS_GUIDE.md`; take evidence before any additional account is created. Do not run a seed script against `screen_shelf_course`.
+5. For the course exercise, create the initial 10 titles, 5 users and 5 watchlists through Compass as instructed in `COMPASS_GUIDE.md`; take evidence before any additional account is created. Do not run a seed script against `netflix_clone_db`.
 6. For local development only, `npm run seed` or `npm run seed:expanded` can populate a separately named disposable database containing `dev`; set matching `SEED_DATABASE_NAME`, `CONFIRM_DEVELOPMENT_SEED=I_AM_SEEDING_<database-name>`, and `NODE_ENV=development`. The scripts are additive and never delete records. Compass sample files are prepared by `npm run samples:compass`.
 7. Provision an administrator only after the initial five-user course evidence is captured. Use a new email, distinct from the Compass sample users, and private `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` values with `npm run admin:create`. Never use seed accounts in production.
 

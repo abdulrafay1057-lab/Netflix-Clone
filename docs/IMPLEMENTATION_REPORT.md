@@ -156,11 +156,29 @@ Remaining manual tasks: inspect/import through the student's Compass session and
 
 ### Preparation and validation
 
-- Added `scripts/checkAtlasConnection.js`, which refuses non-Atlas hosts or a DB name other than `screen_shelf_course`, performs only read commands, reports replica-set/session and existing index metadata, and never prints the URI. It has not been run against Atlas because no URI exists yet.
+- Added `scripts/checkAtlasConnection.js`, which refuses non-Atlas hosts or a DB name other than `netflix_clone_db`, performs only read commands, reports replica-set/session and existing index metadata, and never prints the URI. It has not been run against Atlas because no URI exists yet.
 - Corrected Compass sample timestamp fields to Extended JSON `$date` values. Local tests validate the 10 title documents (5 movies, 5 TV), 5 synthetic users with bcrypt hashes, 5 valid ObjectId links, poster paths and trailer ID formats. The random sample-user source passwords are discarded, so those five accounts cannot sign in.
 - Added `docs/COMPASS_GUIDE.md` with project/Free-tier setup, scoped DB user and IP guidance, `.env`, Compass entry steps, indexes, account caution, app smoke checks, screenshot checklist and blockers. Expanded `docs/DATABASE_QUERIES.md` with sample-based filters, sorting/projections, expected outcomes, `$lookup`, Mongoose equivalents, and an explicitly unrun temporary CRUD exercise.
 - Updated README, database design, course traceability, testing and deployment guidance. No Atlas or local test database has been seeded or modified for Milestone F.
 
 ### Awaiting user participation
 
-Sign into the existing Atlas account, create the separate Screen Shelf project and a Free cluster only if the Atlas UI confirms it is free, create the `screen_shelf_course`-scoped database user and current-IP allowlist entry, then place the URI in the ignored `.env` locally. Install the full MongoDB Compass edition if needed. Keep secrets out of chat and screenshots. When ready, report that the local URI is configured and Compass is installed; then run the read-only check before any manual Compass writes. Do not run the seed scripts against the Atlas course database.
+Sign into the existing Atlas account, create the separate Netflix Clone project and a Free cluster only if the Atlas UI confirms it is free, create the `netflix_app_user` scoped to `netflix_clone_db` and current-IP allowlist entry, then place the URI in the ignored `.env` locally. Install the full MongoDB Compass edition if needed. Keep secrets out of chat and screenshots. When ready, run the read-only check before any manual Compass writes. Do not run seed scripts against Atlas.
+
+## Milestone F.1 — Separate Netflix Clone Atlas environment (2026-12-07)
+
+### Current status
+
+**IN PROGRESS — Atlas setup and connection verification are pending.** The approved target is Atlas project `Netflix Clone`, cluster `netflix-clone-cluster` on M0 Free, database `netflix_clone_db`, and database user `netflix_app_user` with only `readWrite` on that database. No Atlas account, project, cluster, or Hostel Management System resource has been accessed in this milestone. The UI must stop if a separate M0 Free cluster is unavailable.
+
+### Local isolation changes
+
+- Replaced the superseded course database name in Atlas setup, Compass, deployment, test, and database guidance. `.env.example` now names `netflix_app_user` and the `netflix_clone_db` URI path.
+- `config/db.js` validates the URI before connecting. Local MongoDB targets remain available; remote targets must use an Atlas `*.mongodb.net` host beginning `netflix-clone-cluster.` and database `netflix_clone_db`. Other remote hosts, Atlas clusters, and Atlas database names are refused before the application can write.
+- Development seeding now explicitly rejects non-loopback hosts while preserving local development databases. The local integration suite and its `screen_shelf_test` replica-set guard were not changed.
+- `scripts/checkAtlasConnection.js` is read-only and checks connected database, cluster hostname, authenticated username, exact `readWrite` role scope, ping, replica set/session topology, and existing indexes without printing secrets.
+- The ignored `.env` retains only an Atlas URI template until the user finishes creating the new project resources. Its session secret was regenerated locally for this project and is not recorded here. No database writes or Atlas connection attempts were made.
+
+### Verification and remaining actions
+
+The focused database guard run passed all 3 selected tests, including the local-only seed safeguard and rejection-before-connect check. Atlas project creation, actual cluster availability, user role, network access, URI, permission response, and connectivity remain unverified until the user completes the manual Atlas steps and privately configures `.env`. Compass imports, document insertion, browser acceptance, and deployment are outside this milestone.

@@ -7,6 +7,7 @@ const {safeTitleInput}=require('../middleware/securityMiddleware');
 const {errorHandler}=require('../middleware/errorMiddleware');
 const {buildTitleSearchFilter}=require('../utils/titleSearch');
 const {validateSeedTarget,courseTitles,titles}=require('../scripts/seed');
+const {connectDatabase,validateDatabaseTarget}=require('../config/db');
 
 test('title search safely combines text, genre, and allowlisted type filters',()=>{
  const filter=buildTitleSearchFilter({q:'  sci.*  ',genre:'Science Fiction',type:'movie'});
@@ -26,12 +27,33 @@ test('development seed requires an explicit development database confirmation',(
  const base={NODE_ENV:'development',MONGODB_URI:'mongodb://localhost:27017/screen_shelf_dev',SEED_DATABASE_NAME:'screen_shelf_dev'};
  assert.equal(validateSeedTarget({...base,CONFIRM_DEVELOPMENT_SEED:'I_AM_SEEDING_screen_shelf_dev'}),'screen_shelf_dev');
  for(const env of [{...base,CONFIRM_DEVELOPMENT_SEED:'wrong'},{...base,MONGODB_URI:'mongodb://localhost:27017/prod'},{...base,NODE_ENV:'production',CONFIRM_DEVELOPMENT_SEED:'I_AM_SEEDING_screen_shelf_dev'}])assert.throws(()=>validateSeedTarget(env));
+ assert.throws(()=>validateSeedTarget({...base,MONGODB_URI:'mongodb+srv://user:pass@other.mongodb.net/screen_shelf_dev?retryWrites=true&w=majority',CONFIRM_DEVELOPMENT_SEED:'I_AM_SEEDING_screen_shelf_dev'}),/local-only/);
  assert.equal(titles.length,17);
  assert.equal(courseTitles.length,10);
  assert.equal(courseTitles.filter(title=>title.type==='movie').length,5);
  assert.equal(courseTitles.filter(title=>title.type==='tv').length,5);
  assert.deepEqual(courseTitles.map(title=>title.title),['Extraction 2','Damsel','Atlas','Venom','Jumanji: Welcome to the Jungle','Stranger Things','Wednesday','Squid Game','Peaky Blinders','The Witcher']);
  for(const title of titles){assert.equal(title.trailerVerified,true);assert.match(title.trailerVideoId,/^[A-Za-z0-9_-]{11}$/);assert.equal(title.officialTrailerUrl,`https://www.youtube.com/watch?v=${title.trailerVideoId}`);}
+});
+
+test('database target guard isolates remote connections to netflix_clone_db',()=>{
+ for(const name of ['screen_shelf_test','screen_shelf_dev','screen_shelf_seed_dev','screen_shelf_expanded_dev']) {
+  assert.equal(validateDatabaseTarget(`mongodb://127.0.0.1:27017/${name}`).databaseName,name);
+ }
+ assert.equal(validateDatabaseTarget('mongodb+srv://user:pass@netflix-clone-cluster.abc123.mongodb.net/netflix_clone_db?retryWrites=true&w=majority').databaseName,'netflix_clone_db');
+ assert.throws(()=>validateDatabaseTarget('mongodb+srv://user:pass@netflix-clone-cluster.abc123.mongodb.net/screen_shelf_course'),/Refusing Atlas database/);
+ assert.throws(()=>validateDatabaseTarget('mongodb+srv://user:pass@netflix-clone-cluster.abc123.mongodb.net/screen_shelf_seed_dev'),/Refusing Atlas database/);
+ assert.throws(()=>validateDatabaseTarget('mongodb+srv://user:pass@hostel-cluster.abc123.mongodb.net/netflix_clone_db'),/Refusing Atlas cluster host/);
+ assert.throws(()=>validateDatabaseTarget('mongodb://remote.example.net/netflix_clone_db'),/Refusing remote database host/);
+});
+
+test('database connection rejects an unintended remote target before connecting',async()=>{
+ const mongoose=require('mongoose');const original=mongoose.connect;let called=false;
+ mongoose.connect=async()=>{called=true;};
+ try {
+  await assert.rejects(connectDatabase('mongodb+srv://user:pass@netflix-clone-cluster.abc123.mongodb.net/screen_shelf_course'),/Refusing Atlas database/);
+  assert.equal(called,false);
+ } finally { mongoose.connect=original; }
 });
 
 test('Compass samples contain balanced titles, users, and linked entries',()=>{
