@@ -1,0 +1,62 @@
+[
+  {
+    "_id": {
+      "$oid": "665000000000000000000065"
+    },
+    "name": "Course Reader 01",
+    "email": "course-reader-01@example.edu",
+    "passwordHash": "$2a$12$H1vgGLYocSjwUaQNDIM0MuIKHwwkSzBHqtE/JYGX/xx/yqpcfxLkW",
+    "role": "user",
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000066"
+    },
+    "name": "Course Reader 02",
+    "email": "course-reader-02@example.edu",
+    "passwordHash": "$2a$12$yfPCV488478ot6NuCiPvrermkK/jGJQlGEmEQ2y/0kz2EMh3gKsB6",
+    "role": "user",
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000067"
+    },
+    "name": "Course Reader 03",
+    "email": "course-reader-03@example.edu",
+    "passwordHash": "$2a$12$f/A22xHeHzTHc/1yJz2Yzello7MYmnj.eL6PPQzOF/E4mVxYkwOQW",
+    "role": "user",
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000068"
+    },
+    "name": "Course Reader 04",
+    "email": "course-reader-04@example.edu",
+    "passwordHash": "$2a$12$/TNZ54ue5PuuWdmm8z.ji.9efTL9QM0vrCj/BNhL.l4g7j4elQ5Yi",
+    "role": "user",
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000069"
+    },
+    "name": "Course Reader 05",
+    "email": "course-reader-05@example.edu",
+    "passwordHash": "$2a$12$H5Huhm9/DIBqGNK9SF.jeegpyfy4G8BakskRgXuaNLwWqe.FA47mq",
+    "role": "user",
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  }
+]

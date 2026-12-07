@@ -1,0 +1,11 @@
+const router=require('express').Router();
+const pages=require('../controllers/pageController');
+const {requireAuth}=require('../middleware/authMiddleware');
+router.get('/',pages.home);
+router.get('/movies',pages.catalogue('movie'));
+router.get('/tv-shows',pages.catalogue('tv'));
+router.get('/titles/:id',pages.details);
+router.get('/search',pages.searchPage);
+router.get('/my-list',requireAuth,pages.myList);
+router.get('/profile',requireAuth,pages.profile);
+module.exports=router;

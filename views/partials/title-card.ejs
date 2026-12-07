@@ -1,0 +1,7 @@
+<article class="title-card rounded-lg" data-title-card data-title="<%= title.title %>" data-year="<%= title.releaseYear %>" data-genres="<%= title.genres.join('|') %>">
+  <a class="block" href="/titles/<%= title._id %>" aria-label="View <%= title.title %> details">
+    <img class="poster w-full" src="<%= title.posterPath %>" alt="Poster for <%= title.title %>" loading="lazy" width="400" height="600">
+    <div class="p-3"><h3 class="font-semibold leading-snug"><%= title.title %></h3><p class="mt-1 text-sm text-zinc-400"><%= title.releaseYear %> · <%= title.type === 'movie' ? 'Movie' : 'TV Show' %></p></div>
+  </a>
+  <% if (title.trailerVerified && (title.trailerVideoId || title.officialTrailerUrl)) { %><button type="button" class="mx-3 mb-3 text-sm font-semibold text-red-300 hover:text-white" data-trailer-open data-video-id="<%= title.trailerVideoId || '' %>" data-official-url="<%= title.officialTrailerUrl || `https://www.youtube.com/watch?v=${title.trailerVideoId}` %>" data-title-label="<%= title.title %>">Watch trailer</button><% } %>
+</article>

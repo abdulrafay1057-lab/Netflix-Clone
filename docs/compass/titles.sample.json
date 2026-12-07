@@ -1,0 +1,241 @@
+[
+  {
+    "_id": {
+      "$oid": "665000000000000000000001"
+    },
+    "title": "Extraction 2",
+    "slug": "extraction-2",
+    "type": "movie",
+    "description": "After barely surviving his previous mission, black-market mercenary Tyler Rake returns for a dangerous rescue operation involving an imprisoned family.",
+    "releaseYear": 2023,
+    "genres": [
+      "Action",
+      "Thriller"
+    ],
+    "ageRating": "R",
+    "durationMinutes": 122,
+    "posterPath": "/images/extraction_2.jpg",
+    "trailerVideoId": "Y274jZs5s7s",
+    "officialTrailerUrl": "https://www.youtube.com/watch?v=Y274jZs5s7s",
+    "trailerVerified": true,
+    "featured": true,
+    "trending": true,
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000002"
+    },
+    "title": "Damsel",
+    "slug": "damsel",
+    "type": "movie",
+    "description": "A young woman discovers that her royal marriage has a deadly condition and must rely on her own resolve to survive a dragon.",
+    "releaseYear": 2024,
+    "genres": [
+      "Fantasy",
+      "Adventure"
+    ],
+    "ageRating": "PG-13",
+    "durationMinutes": 110,
+    "posterPath": "/images/damsel.jpg",
+    "trailerVideoId": "iM150ZWovZM",
+    "officialTrailerUrl": "https://www.youtube.com/watch?v=iM150ZWovZM",
+    "trailerVerified": true,
+    "trending": true,
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000003"
+    },
+    "title": "Atlas",
+    "slug": "atlas",
+    "type": "movie",
+    "description": "A data analyst distrustful of artificial intelligence joins a mission to capture a renegade robot, then must rely on an AI system when the plan goes wrong.",
+    "releaseYear": 2024,
+    "genres": [
+      "Science Fiction",
+      "Action"
+    ],
+    "ageRating": "PG-13",
+    "durationMinutes": 118,
+    "posterPath": "/images/atlas.jpg",
+    "trailerVideoId": "Jokpt_LJpbw",
+    "officialTrailerUrl": "https://www.youtube.com/watch?v=Jokpt_LJpbw",
+    "trailerVerified": true,
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000004"
+    },
+    "title": "Venom",
+    "slug": "venom",
+    "type": "movie",
+    "description": "Journalist Eddie Brock becomes host to an alien symbiote whose powers complicate his pursuit of a powerful corporation.",
+    "releaseYear": 2018,
+    "genres": [
+      "Action",
+      "Science Fiction"
+    ],
+    "ageRating": "PG-13",
+    "durationMinutes": 112,
+    "posterPath": "/images/venom.jpg",
+    "trailerVideoId": "u9Mv98Gr5pY",
+    "officialTrailerUrl": "https://www.youtube.com/watch?v=u9Mv98Gr5pY",
+    "trailerVerified": true,
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000005"
+    },
+    "title": "Jumanji: Welcome to the Jungle",
+    "slug": "jumanji-welcome-to-the-jungle",
+    "type": "movie",
+    "description": "Four teenagers are pulled into a video game world and must work together as their chosen avatars to finish the game.",
+    "releaseYear": 2017,
+    "genres": [
+      "Adventure",
+      "Comedy"
+    ],
+    "ageRating": "PG-13",
+    "durationMinutes": 119,
+    "posterPath": "/images/jumanji.jpg",
+    "trailerVideoId": "2QKg5SZ_35I",
+    "officialTrailerUrl": "https://www.youtube.com/watch?v=2QKg5SZ_35I",
+    "trailerVerified": true,
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000006"
+    },
+    "title": "Stranger Things",
+    "slug": "stranger-things",
+    "type": "tv",
+    "description": "In a small Indiana town, a boy’s disappearance draws his friends and family into mysteries involving a nearby laboratory and a dangerous other world.",
+    "releaseYear": 2016,
+    "genres": [
+      "Science Fiction",
+      "Drama",
+      "Horror"
+    ],
+    "ageRating": "TV-14",
+    "seasons": 5,
+    "posterPath": "/images/stranger_things.jpg",
+    "trailerVideoId": "PssKpzB0Ah0",
+    "officialTrailerUrl": "https://www.youtube.com/watch?v=PssKpzB0Ah0",
+    "trailerVerified": true,
+    "trending": true,
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000007"
+    },
+    "title": "Wednesday",
+    "slug": "wednesday",
+    "type": "tv",
+    "description": "Wednesday Addams investigates a series of mysteries at Nevermore Academy while navigating new classmates and her unusual family legacy.",
+    "releaseYear": 2022,
+    "genres": [
+      "Mystery",
+      "Comedy",
+      "Fantasy"
+    ],
+    "ageRating": "TV-14",
+    "seasons": 2,
+    "posterPath": "/images/wednesday.jpg",
+    "trailerVideoId": "03u4xyj0TH4",
+    "officialTrailerUrl": "https://www.youtube.com/watch?v=03u4xyj0TH4",
+    "trailerVerified": true,
+    "trending": true,
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000008"
+    },
+    "title": "Squid Game",
+    "slug": "squid-game",
+    "type": "tv",
+    "description": "People facing severe financial hardship accept an invitation to compete in a series of children’s games with a life-changing prize.",
+    "releaseYear": 2021,
+    "genres": [
+      "Thriller",
+      "Drama"
+    ],
+    "ageRating": "TV-MA",
+    "seasons": 3,
+    "posterPath": "/images/squid_game.jpg",
+    "trailerVideoId": "zgGTVaG2UiQ",
+    "officialTrailerUrl": "https://www.youtube.com/watch?v=zgGTVaG2UiQ",
+    "trailerVerified": true,
+    "trending": true,
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000009"
+    },
+    "title": "Peaky Blinders",
+    "slug": "peaky-blinders",
+    "type": "tv",
+    "description": "In postwar Birmingham, the Shelby family builds a criminal enterprise while its ambitious leader pursues influence and power.",
+    "releaseYear": 2013,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "ageRating": "TV-MA",
+    "seasons": 6,
+    "posterPath": "/images/peaky_blinders.jpg",
+    "trailerVideoId": "2nsT9uQPIrk",
+    "officialTrailerUrl": "https://www.youtube.com/watch?v=2nsT9uQPIrk",
+    "trailerVerified": true,
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  },
+  {
+    "_id": {
+      "$oid": "66500000000000000000000a"
+    },
+    "title": "The Witcher",
+    "slug": "the-witcher",
+    "type": "tv",
+    "description": "A monster hunter, a princess, and a powerful sorceress navigate intersecting destinies in a fantasy world at war.",
+    "releaseYear": 2019,
+    "genres": [
+      "Fantasy",
+      "Action",
+      "Drama"
+    ],
+    "ageRating": "TV-MA",
+    "seasons": 4,
+    "posterPath": "/images/witcher.jpg",
+    "trailerVideoId": "ndl1W4ltcmg",
+    "officialTrailerUrl": "https://www.youtube.com/watch?v=ndl1W4ltcmg",
+    "trailerVerified": true,
+    "createdAt": "2026-12-07T16:49:29.329Z",
+    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "__v": 0
+  }
+]

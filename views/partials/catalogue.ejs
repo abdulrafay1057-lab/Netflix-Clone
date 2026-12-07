@@ -1,0 +1,12 @@
+<main class="mx-auto min-h-[65vh] max-w-7xl px-4 py-10 md:px-8" data-catalogue data-catalogue-type="<%= type %>" data-initial-count="<%= titles.length %>">
+  <div class="mb-8"><p class="text-sm font-semibold uppercase tracking-widest text-red-300">Browse catalogue</p><h1 class="mt-2 text-4xl font-black"><%= pageTitle %></h1></div>
+  <div class="mb-7 grid gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4 md:grid-cols-[2fr_1fr_1fr]">
+    <label class="sr-only" for="catalogue-search">Search titles</label><input id="catalogue-search" class="form-control" type="search" placeholder="Search by title…" data-live-search autocomplete="off">
+    <label class="sr-only" for="genre-filter">Filter by genre</label><select id="genre-filter" class="form-control" data-genre-filter><option value="">All genres</option><% genres.forEach(genre=>{ %><option value="<%= genre %>"><%= genre %></option><% }) %></select>
+    <label class="sr-only" for="sort-titles">Sort titles</label><select id="sort-titles" class="form-control" data-title-sort><option value="title">Title A–Z</option><option value="year-desc">Newest year</option><option value="year-asc">Oldest year</option></select>
+  </div>
+  <p class="mb-4 min-h-6 text-sm text-zinc-400" data-search-status aria-live="polite"></p>
+  <div class="catalog-grid" data-title-results><% titles.forEach(title=>{ %><%- include('title-card',{title}) %><% }) %></div>
+  <p class="mt-8 rounded-lg bg-zinc-900 p-8 text-center text-zinc-300 <%= titles.length ? 'hidden' : '' %>" data-catalogue-empty <%= titles.length ? 'hidden' : '' %>>No titles have been added yet.</p>
+  <p class="mt-8 hidden rounded-lg bg-zinc-900 p-8 text-center text-zinc-300" data-no-results>No titles match the current search or filters.</p>
+</main>

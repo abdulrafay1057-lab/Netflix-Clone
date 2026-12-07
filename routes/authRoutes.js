@@ -1,0 +1,10 @@
+const router=require('express').Router();
+const {rateLimit}=require('express-rate-limit');
+const auth=require('../controllers/authController');
+const limiter=rateLimit({windowMs:15*60*1000,limit:10,standardHeaders:true,legacyHeaders:false,message:'Too many sign-in attempts. Try again later.'});
+router.get('/login',auth.loginForm);
+router.post('/login',limiter,auth.login);
+router.get('/register',auth.registerForm);
+router.post('/register',limiter,auth.register);
+router.post('/logout',auth.logout);
+module.exports=router;

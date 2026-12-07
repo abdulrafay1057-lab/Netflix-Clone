@@ -1,0 +1,6 @@
+<%- include('partials/head') %><%- include('partials/navbar') %>
+<main class="mx-auto min-h-[65vh] max-w-7xl px-4 py-12 md:px-8" data-search-page>
+ <p class="text-sm font-semibold uppercase tracking-widest text-red-300">Find your next watch</p><h1 class="mt-2 text-4xl font-black">Search the catalogue</h1>
+ <label class="sr-only" for="site-search">Search by title or genre</label><input id="site-search" class="form-control mt-7 max-w-2xl" type="search" placeholder="Try a title or genre…" data-live-search autocomplete="off">
+ <p class="my-5 min-h-6 text-zinc-400" data-search-status aria-live="polite">Start typing to search the catalogue.</p><div class="catalog-grid" data-title-results></div><p class="mt-8 hidden rounded-lg bg-zinc-900 p-8 text-center text-zinc-300" data-no-results>No titles match your search.</p>
+</main><%- include('partials/footer') %>

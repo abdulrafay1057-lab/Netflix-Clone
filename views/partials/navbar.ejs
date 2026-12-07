@@ -1,0 +1,19 @@
+<header class="site-header sticky top-0 z-30 border-b border-zinc-800">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-8" aria-label="Main navigation">
+    <a class="text-2xl font-black tracking-tight text-red-500" href="/" aria-label="Screen Shelf home">SCREEN<span class="text-white">SHELF</span></a>
+    <button class="rounded border border-zinc-700 px-3 py-2 md:hidden" type="button" data-nav-toggle aria-expanded="false" aria-controls="mobile-menu">Menu</button>
+    <div class="hidden items-center gap-6 text-sm text-zinc-300 md:flex" id="main-menu" data-nav-menu>
+      <a href="/" class="hover:text-white">Home</a><a href="/movies" class="hover:text-white">Movies</a><a href="/tv-shows" class="hover:text-white">TV Shows</a><a href="/search" class="hover:text-white">Search</a>
+      <% if (currentUser) { %>
+        <a href="/my-list" class="hover:text-white">My List</a><a href="/profile" class="hover:text-white">Profile</a>
+        <% if (currentUser.role === 'admin') { %><a href="/admin" class="hover:text-white">Admin</a><% } %>
+        <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn-primary" type="submit">Sign out</button></form>
+      <% } else { %><a class="btn-primary" href="/login">Sign in</a><% } %>
+    </div>
+  </nav>
+  <div id="mobile-menu" class="hidden border-t border-zinc-800 bg-zinc-950 px-5 py-4 md:hidden" data-mobile-menu>
+    <div class="flex flex-col gap-4 text-sm"><a href="/">Home</a><a href="/movies">Movies</a><a href="/tv-shows">TV Shows</a><a href="/search">Search</a>
+    <% if (currentUser) { %><a href="/my-list">My List</a><a href="/profile">Profile</a><% if (currentUser.role==='admin') { %><a href="/admin">Admin</a><% } %><form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit">Sign out</button></form><% } else { %><a href="/login">Sign in</a><% } %></div>
+  </div>
+</header>
+<% if (notice) { %><div class="mx-auto mt-4 max-w-7xl px-4"><p class="success-panel rounded" role="status"><%= notice %></p></div><% } %>

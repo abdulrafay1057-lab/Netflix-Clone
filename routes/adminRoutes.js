@@ -1,0 +1,12 @@
+const router=require('express').Router();
+const admin=require('../controllers/adminController');
+const {requireAuth,requireAdmin}=require('../middleware/authMiddleware');
+const {safeTitleInput}=require('../middleware/securityMiddleware');
+const validateTitleForm=safeTitleInput({responseType:'page'});
+router.use(requireAuth,requireAdmin);
+router.get('/',admin.dashboard);
+router.get('/titles/new',admin.newForm);
+router.post('/titles',validateTitleForm,admin.create);
+router.get('/titles/:id/edit',admin.editForm);
+router.post('/titles/:id/edit',validateTitleForm,admin.update);
+module.exports=router;

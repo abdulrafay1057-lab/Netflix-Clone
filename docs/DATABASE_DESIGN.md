@@ -1,0 +1,92 @@
+# Database design
+
+Screen Shelf uses MongoDB with Mongoose. The application has three collections: `users`, `titles`, and `watchlists`. The hosted Atlas database is configured by `MONGODB_URI`; no Atlas account or connection has been supplied, so live collection creation has not been claimed.
+
+## Relationship diagram
+
+```text
+users (1) ────< watchlists >──── (1) titles
+                       each saved entry belongs to one user and one title
+```
+
+## Collections and rules
+
+### `users`
+
+| Field | BSON type | Rules |
+|---|---|---|
+| `_id` | ObjectId | MongoDB generated primary key |
+| `name` | String | Required, trimmed, 2–60 characters |
+| `email` | String | Required, trimmed, lowercase, valid email shape, unique, max 254 |
+| `passwordHash` | String | Required, bcrypt hash only, omitted from ordinary queries |
+| `role` | String | `user` or `admin`; public registrations always set `user` |
+| `createdAt`, `updatedAt` | Date | Mongoose timestamps |
+
+Example (hash intentionally abbreviated for documentation):
+
+```javascript
+{ _id: ObjectId("665000000000000000000001"), name: "Demo Reader 01",
+  email: "demo-reader-01@screen-shelf.local", passwordHash: "$2b$12$…",
+  role: "user", createdAt: ISODate("2026-12-07T00:00:00Z") }
+```
+
+### `titles`
+
+| Field | BSON type | Rules |
+|---|---|---|
+| `_id` | ObjectId | Primary key |
+| `title` | String | Required, trimmed, 1–120 characters |
+| `slug` | String | Required, lowercase, unique |
+| `type` | String | Required enum: `movie` or `tv` |
+| `description` | String | Required, 10–2,000 characters |
+| `releaseYear` | Number | Integer in the course-era range 1888–2100 |
+| `genres` | Array<String> | 1–8 values; each max 40 characters |
+| `cast` | Array<String> | Optional, max 20 values |
+| `ageRating` | String | Allowed rating enum, defaults to `NR` |
+| `durationMinutes` | Number | Required integer for movies; 1–600; omitted for TV |
+| `seasons` | Number | Required integer for TV; 1–100; omitted for movies |
+| `posterPath`, `backdropPath` | String | `/images/name.jpg` only |
+| `trailerVideoId` | String | Optional 11-character YouTube ID |
+| `officialTrailerUrl` | String | Optional HTTPS YouTube URL |
+| `trailerVerified` | Boolean | Defaults false; true requires a trailer reference |
+| `featured`, `trending` | Boolean | Defaults false |
+| `createdAt`, `updatedAt` | Date | Mongoose timestamps |
+
+Indexes: unique `slug`; text index on `title` and `genres`; compound `{ type: 1, releaseYear: -1 }` for catalogue pages.
+
+Example:
+
+```javascript
+{ title: "Damsel", slug: "damsel", type: "movie", releaseYear: 2024,
+  genres: ["Fantasy", "Adventure"], ageRating: "PG-13", durationMinutes: 110,
+  posterPath: "/images/damsel.jpg", trailerVideoId: "iM150ZWovZM",
+  officialTrailerUrl: "https://www.youtube.com/watch?v=iM150ZWovZM",
+  trailerVerified: true, featured: false, trending: true }
+```
+
+### `watchlists`
+
+| Field | BSON type | Rules |
+|---|---|---|
+| `_id` | ObjectId | Primary key |
+| `user` | ObjectId | Required reference to `users._id` |
+| `title` | ObjectId | Required reference to `titles._id` |
+| `addedAt` | Date | Defaults to current time |
+
+Compound unique index `{ user: 1, title: 1 }` prevents saving a title twice. When an administrator deletes a title, associated watchlist links are removed. Example: `{ user: ObjectId("665000000000000000000001"), title: ObjectId("665000000000000000000010"), addedAt: ISODate("2026-12-07T00:00:00Z") }`.
+
+## Sample data and Compass submission
+
+`npm run seed` prepares a course set of 10 titles (five movies, five TV shows), five users, and five watchlist references. `npm run seed:expanded` selects all 17 title definitions while retaining five demo users and five links. Both modes skip matching records, never update/delete existing rows, and do not reduce a pre-populated database. They refuse to run unless `NODE_ENV=development`, the configured URI points to a database whose name includes `dev`, `SEED_DATABASE_NAME` exactly matches the URI database name, and `CONFIRM_DEVELOPMENT_SEED=I_AM_SEEDING_<database-name>` is set. Never use course or production data for development seeding. Newly generated user password hashes have no exposed credentials.
+
+PowerShell Compass preparation example: set `NODE_ENV`, `MONGODB_URI`, `SEED_DATABASE_NAME`, and `CONFIRM_DEVELOPMENT_SEED` as shown in the README, then run `npm run seed` only against an explicitly disposable development database. The standalone sanitized samples are made with `npm run samples:compass` and saved in `docs/compass/`: import `users.sample.json` and `titles.sample.json` before `watchlists.sample.json`. Compass JSON import supports Extended JSON `$oid` values. These files are sample preparation, not proof the manual Compass exercise was performed. The manual exercise requires importing/creating and inspecting records with the student's own Compass session and capturing genuine screenshots. No fake `sessions` rows are supplied; `connect-mongo` creates session documents after real authentication. The course's three application collections are `users`, `titles`, and `watchlists`.
+
+To inspect through Compass, choose either manual import from the sanitized JSON files or the authorized course seed on your own disposable development database. Inspect collection documents, references, and indexes; run filters in `DATABASE_QUERIES.md`; capture genuine screenshots of each collection, a filtered title query, and a populated watchlist. Never include credentials in screenshots. Atlas access and screenshots remain pending.
+
+### Consistency when saving and deleting
+
+Both adding a title to a watchlist and deleting the title use MongoDB transactions. A save increments the title document's `__v` field inside its transaction before inserting the user's link. A delete writes the title and removes its links in the same transaction. Those writes make a save and delete contend on the same title document: MongoDB retries one transaction, so the save either finishes before the delete (and its link is deleted), or retries after deletion and reports that the title is missing. The unique `{ user: 1, title: 1 }` index is the final duplicate guard. Duplicate-key errors count as an already-saved result only when the error names that expected index and the matching row is confirmed. Transactions require a replica set such as Atlas; the code has no non-transactional fallback. Real concurrent and rollback checks need a dedicated local replica set and remain pending.
+
+### Existing Better Call Saul poster paths
+
+The shipped poster file is now `public/images/better_call_saul.jpg`. Existing databases may still store `/images/better_call_soul.jpg`. This milestone did not modify any database. If a database contains that old value, first back it up and inspect the affected records, then update only those title documents in Compass using filter `{ posterPath: "/images/better_call_soul.jpg" }` and update `{ $set: { posterPath: "/images/better_call_saul.jpg" } }`. Verify the new asset path before applying the change.

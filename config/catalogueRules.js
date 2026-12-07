@@ -1,0 +1,4 @@
+const RELEASE_YEAR_MIN = 1888;
+const RELEASE_YEAR_MAX = 2100;
+
+module.exports = { RELEASE_YEAR_MIN, RELEASE_YEAR_MAX };

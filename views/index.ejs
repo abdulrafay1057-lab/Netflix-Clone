@@ -1,0 +1,15 @@
+<%- include('partials/head') %><%- include('partials/navbar') %>
+<main>
+  <% if (featured) { %>
+  <section class="hero" style="background-image:linear-gradient(0deg,#101114 0%,rgba(16,17,20,.12) 80%),url('<%= featured.backdropPath || featured.posterPath %>')" aria-labelledby="hero-title">
+    <div class="hero-shade"><p class="mb-3 font-bold uppercase tracking-[.25em] text-red-400">Featured discovery</p><h1 id="hero-title" class="max-w-3xl text-4xl font-black md:text-6xl"><%= featured.title %></h1><p class="mt-4 max-w-2xl text-base leading-relaxed text-zinc-200 md:text-lg"><%= featured.description %></p><div class="mt-7 flex flex-wrap gap-3"><% if(featured.trailerVerified && (featured.trailerVideoId || featured.officialTrailerUrl)){ %><button class="btn-primary" data-trailer-open data-video-id="<%= featured.trailerVideoId || '' %>" data-official-url="<%= featured.officialTrailerUrl || `https://www.youtube.com/watch?v=${featured.trailerVideoId}` %>" data-title-label="<%= featured.title %>">Watch trailer</button><% } else { %><span class="btn-secondary" aria-label="Trailer has not been verified">Trailer unavailable</span><% } %><a class="btn-secondary" href="/titles/<%= featured._id %>">More info</a></div></div>
+  </section>
+  <% } else { %><section class="px-5 py-24 text-center"><h1 class="text-4xl font-black">Your next favorite story starts here.</h1><p class="mt-4 text-zinc-400">The catalogue is ready to connect. Add titles with the seed script or admin dashboard.</p></section><% } %>
+  <div class="mx-auto max-w-7xl space-y-12 px-4 py-10 md:px-8">
+    <% const rows=[['Trending now',trending],['Popular movies',movies],['Popular TV shows',shows],...genreRows.map(row=>[`${row.name} picks`,row.titles])]; rows.forEach(([heading,items],rowIndex)=>{ if(items.length){ %>
+      <section aria-labelledby="row-<%= rowIndex %>"><div class="mb-4 flex items-center justify-between"><h2 id="row-<%= rowIndex %>" class="text-2xl font-bold"><%= heading %></h2><div class="flex gap-2"><button class="btn-secondary" data-scroll-row="left" aria-label="Scroll row left">←</button><button class="btn-secondary" data-scroll-row="right" aria-label="Scroll row right">→</button></div></div><div class="row-scroll" data-content-row><% items.forEach(title=>{ %><%- include('partials/title-card',{title}) %><% }) %></div></section>
+    <% } }); %>
+    <% if(!trending.length&&!movies.length&&!shows.length){ %><section class="rounded-xl border border-zinc-800 bg-zinc-900 p-8"><h2 class="text-xl font-semibold">The catalogue is empty</h2><p class="mt-2 text-zinc-400">Connect your database and run <code>npm run seed</code> with a development database.</p></section><% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>
