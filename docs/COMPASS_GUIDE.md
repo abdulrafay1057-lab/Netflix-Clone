@@ -1,0 +1,171 @@
+# MongoDB Atlas and Compass course exercise
+
+## Status on 2026-12-07
+
+- No Atlas project, cluster, connection URI, or database credentials are configured in this checkout. No Atlas account was accessed and no remote database was queried or changed.
+- MongoDB Compass is not installed in the checked Windows locations. Install the full Windows Compass edition from the [official MongoDB download page](https://www.mongodb.com/try/download/compass); the Readonly edition cannot complete the required inserts/updates/deletes.
+- `.env` was absent. A private, Git-ignored `.env` has been prepared with the current safe placeholders and a locally generated 64-character random `SESSION_SECRET`; its `MONGODB_URI` remains a placeholder. Replace only that URI when Atlas setup is complete. Never send the URI, password, or session secret in chat or screenshots.
+- The instructor photos require a server-rendered Express/EJS MVC app and a MongoDB Atlas/Compass exercise: collection design, fields/rules/references, 5–10 realistic documents per collection, query work, and screenshots. The selected course data is 10 titles, 5 users, 5 watchlists.
+- Local Milestone E verified the sample seed separately. No Atlas result is implied by that local verification.
+
+## 1. Create the Atlas project and free cluster
+
+1. In your browser, sign in at [MongoDB Atlas](https://cloud.mongodb.com/) with your existing account. Atlas account users and database users are separate identities.
+2. Create a new project named **Screen Shelf**. Keep it separate from Hostel Management System projects/databases.
+3. Choose **Create** and select the option explicitly labeled **Free** (currently Atlas calls this an M0 Free cluster). Choose a provider and the closest region Atlas currently offers for Free clusters. Atlas exposes only a subset of regions for Free; stop if the UI offers only a paid tier. Do not enable optional paid backup features or accept an upgrade. Atlas documents one Free cluster per project. [Free cluster setup and current limits](https://www.mongodb.com/docs/atlas/tutorial/deploy-free-tier-cluster/), [Free cluster limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/).
+4. Name the cluster `ScreenShelf` if available. Wait for deployment to finish.
+5. Under **Security → Database & Network Access → Database Users**, create a new SCRAM username for this app and a strong unique password. Assign the built-in **readWrite** role on database `screen_shelf_course` only; do not use `Atlas admin`, `dbAdmin`, `readWriteAnyDatabase`, or `userAdmin`. If the UI offers **Restrict Access to Specific Clusters**, select only this cluster. `readWrite` supplies the app's collection read/write and index creation needs without cluster/user administration. [Atlas database users and roles](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/), [readWrite role actions](https://www.mongodb.com/docs/manual/reference/built-in-roles/).
+6. Under **Security → Network Access → IP Access List**, select **Add My Current IP Address**. Add only the IP used by this computer, preferably as a temporary one-week entry if the UI offers that duration. Do not add `0.0.0.0/0`; MongoDB warns that a `/0` entry permits access from anywhere. [Atlas IP access lists](https://www.mongodb.com/docs/atlas/security/ip-access-list/).
+7. In the cluster's **Connect → Drivers → Node.js** dialog, copy the URI locally. Select a driver version compatible with the installed Mongoose/Node packages. Set its path to `/screen_shelf_course` and keep the query options Atlas supplies. Do not paste the URI into chat.
+
+The sample URI shape is `mongodb+srv://<dbUser>:<encodedPassword>@<cluster-host>/screen_shelf_course?retryWrites=true&w=majority`. This is a template, not a working credential. If a username/password contains URI-reserved characters such as `: / ? # [ ] @ ! $ & ' ( ) * , ; = %` or spaces, percent-encode those characters in the credential portion only; do not encode the entire URI. For example, `@` becomes `%40` and `#` becomes `%23`. MongoDB's [connection troubleshooting guide](https://www.mongodb.com/docs/atlas/troubleshoot-connection/) lists the reserved characters. Keep the unencoded password only in your password manager; keep the URI only in the ignored `.env` or a local secure store.
+
+## 2. Configure the application privately
+
+The source uses `MONGODB_URI`, `SESSION_SECRET`, `PORT`, `NODE_ENV`, and optionally `TRUST_PROXY`. `server.js` loads `.env`; `config/db.js` connects Mongoose; `app.js` uses `MONGODB_URI` for `connect-mongo` sessions. The existing local integration suite uses separate `SCREEN_SHELF_TEST_*` values and rejects remote/Atlas hosts. Never point that suite at Atlas.
+
+The ignored `.env` already exists. Open it locally:
+
+```powershell
+notepad .env
+```
+
+Replace the placeholder `MONGODB_URI` with your own URI for `screen_shelf_course`. Keep `PORT=3000`, `NODE_ENV=development`, and the generated `SESSION_SECRET`. Do not copy `.env.example` over `.env` after this; it would replace the private session secret with a placeholder. Confirm the file remains ignored:
+
+```powershell
+git check-ignore .env
+```
+
+This should print `.env`. Do not use `Get-Content .env`, `Write-Output $env:MONGODB_URI`, or screenshots of the URI. If you replace the session secret, generate another locally without printing it:
+
+```powershell
+$bytes = New-Object byte[] 48
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$secret = [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+','-').Replace('/','_')
+```
+
+Use that value only in the local `.env` `SESSION_SECRET` line; do not commit or share it. This value protects browser sessions and is not your Atlas database password.
+
+### Read-only Atlas check
+
+After the URI is configured, run:
+
+```powershell
+node scripts/checkAtlasConnection.js
+```
+
+The check refuses any database name except `screen_shelf_course` and any host outside `*.mongodb.net`. It performs a ping, reads `hello` topology information, lists existing collection names, inspects existing required unique indexes where collections exist, starts/ends a driver session, and prints no connection string. It does not create collections/indexes or write records. With a fresh cluster, an empty collection list and missing indexes are expected before Compass setup. The `hello` fields indicate replica-set/session and transaction topology eligibility; they do not execute or prove a transaction commit. Transaction behavior was verified locally in Milestone E.
+
+## 3. Connect MongoDB Compass
+
+Compass was not found installed. Install the full edition from the [official download page](https://www.mongodb.com/try/download/compass). In Atlas, open **Connect → Compass** and copy the Compass connection string. In Compass:
+
+1. Open **New Connection** and paste the URI in the local dialog.
+2. Name it `Screen Shelf Atlas` if desired. Do not save credentials in Compass if you share this Windows account; choose **Connect** without saving when possible.
+3. Click **Connect**. If you edit the URI in the form, Compass may show credentials in plaintext; use **Advanced Connection Options → Authentication** to change credentials without displaying the password. Do not capture connection dialogs. [Compass Atlas connection steps](https://www.mongodb.com/docs/atlas/compass-connection/), [Compass connection safety and options](https://www.mongodb.com/docs/compass/connect/).
+4. Select database `screen_shelf_course`. If it does not exist, create it with the first collection `titles` using Compass **Create Database**. If it already exists or has records, stop before importing: record the existing counts and do not drop, clear, or duplicate them.
+
+## 4. Insert the course documents manually
+
+Use the prepared files in `docs/compass/`: `titles.sample.json`, `users.sample.json`, `watchlists.sample.json`. They are arrays of MongoDB Extended JSON, have fixed valid `$oid` references, schema field names, numeric years/seasons/runtimes, arrays, booleans and `$date` timestamps. User emails use the synthetic `@example.edu` domain. Each `passwordHash` is a bcrypt `$2a$12$` hash created from a random password that was discarded; those sample users cannot sign in. The poster and 11-character trailer reference formats are valid. They do not prove trailer playback.
+
+For the instructor's *manual document entry* requirement, insert each document separately:
+
+1. In `titles`, choose **Add Data → Insert Document → JSON**. Copy one object at a time from `titles.sample.json`, including the `$oid` and `$date` values, click **Insert**, and repeat until all 10 are inserted.
+2. Create `users` and repeat with the five objects in `users.sample.json`.
+3. Create `watchlists` and insert its five objects from `watchlists.sample.json` only after the referenced users and titles exist.
+4. Refresh Compass and check counts: titles 10 (five `movie`, five `tv`), users 5, watchlists 5. Filters for linked IDs should find exactly one matching user and title for each watchlist. Compass JSON insert supports Extended JSON BSON wrappers such as `$oid` and `$date`. If the instructor permits bulk import, Compass **Add Data → Import JSON or CSV File** also accepts JSON arrays; confirm with the instructor whether bulk import satisfies the manual-entry requirement before using it. [Compass Insert Documents](https://www.mongodb.com/docs/compass/documents/insert/), [Compass JSON import](https://www.mongodb.com/docs/compass/import-export/).
+
+**Do not run `npm run seed` against this Atlas course database before the Compass exercise.** The existing seed requires a database name containing `dev`; it is intended for the separate local development databases, not `screen_shelf_course`. No sample data has been inserted into Atlas.
+
+### Create and verify indexes before the application writes
+
+In each collection's **Indexes** tab, check for existing indexes first. Create only missing ones:
+
+| Collection | Index keys | Option |
+|---|---|---|
+| `users` | `email: 1` | Unique |
+| `titles` | `slug: 1` | Unique |
+| `watchlists` | `user: 1`, then `title: 1` | Compound, Unique |
+| `titles` | `type: 1`, then `releaseYear: -1` | Compound |
+| `titles` | `title: text`, then `genres: text` | Compound text |
+
+The first three are required uniqueness constraints. The last two match `models/Title.js`. The sample values have unique emails, slugs, and user/title pairs, so the unique indexes should build. If an index build reports duplicates, stop and inspect the offending records; do not delete records to force it. Compass documents index creation in [Manage Indexes](https://www.mongodb.com/docs/compass/indexes/).
+
+The `sessions` collection is created by `connect-mongo` after authentication; it is not one of the three initial course data collections. The five sample hashes are not credentials. After taking the initial 10/5/5 screenshots, you can register a new demonstration account through the app (sixth user, still within the assignment's 5–10 range) or create an administrator with `npm run admin:create`. Use a new email not matching any sample user; the script updates/promotes an existing matching email and resets its password. Never make a sample account admin or use demo credentials on a public deployment.
+
+## 5. Run the Compass query exercise
+
+The complete query table, filters, sort/projection documents, expected sample results, and equivalent Mongoose calls are in [DATABASE_QUERIES.md](DATABASE_QUERIES.md). They are expected results from the prepared sample dataset, not Atlas results until you run them in Compass. Capture the actual result pane for each assigned query.
+
+## 6. Temporary CRUD exercise
+
+The insert/update/delete task is prepared in `DATABASE_QUERIES.md`; it is not run here. Only perform it after you have verified the 10/5/5 baseline and captured those screenshots. Use the unique slug filter for every action, verify the update, and delete only that temporary record so the title count returns to 10. Never delete a course sample or existing record. The user explicitly requested that mutating Atlas exercises wait for authorization; no Atlas write has occurred.
+
+## 7. Start and smoke-check the application
+
+After Compass confirms the three collections, relationships, and indexes, start from the project root:
+
+```powershell
+npm run dev
+```
+
+Then in a second PowerShell window make read-only HTTP requests:
+
+```powershell
+(Invoke-WebRequest http://localhost:3000/).StatusCode
+(Invoke-RestMethod http://localhost:3000/api/titles).data.Count
+(Invoke-RestMethod 'http://localhost:3000/api/titles?type=movie').data.Count
+(Invoke-RestMethod 'http://localhost:3000/api/titles?type=tv').data.Count
+```
+
+Expected counts are 10, 5 and 5. Choose an actual Compass `_id` and check `/api/titles/<id>` and `/titles/<id>`; request a poster path such as `/images/extraction_2.jpg`; check `/api/titles/search?q=Action`. These are instructions, not observations—the app has not connected to Atlas. Do not report visual responsiveness or embedded playback without the separate Milestone G browser checks.
+
+### Administrator provisioning
+
+The `admin:create` script reads `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` from the environment plus `MONGODB_URI` from `.env`; password length must be at least 16 characters. Capture the initial five-user evidence first. Use an unused email and a private password; don't reuse one of the five sample addresses because the script promotes and resets any existing matching account.
+
+```powershell
+$env:ADMIN_NAME = 'Screen Shelf Administrator'
+$env:ADMIN_EMAIL = 'your-new-unused-address@example.edu'
+$secure = Read-Host 'Enter a new private administrator password (16+ chars)' -AsSecureString
+$env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $secure).Password
+npm run admin:create
+Remove-Item Env:ADMIN_NAME,Env:ADMIN_EMAIL,Env:ADMIN_PASSWORD -ErrorAction SilentlyContinue
+Remove-Variable secure -ErrorAction SilentlyContinue
+```
+
+The script's actual success message will indicate whether an account was created or an existing account was changed. Use a new email so only a new sixth user is added. Don't run it until you have confirmed the email is unused and authorized the Atlas connection. Do not capture or share the password prompt, shell output containing env values, or a user document's `passwordHash`.
+
+## 8. Screenshot checklist
+
+Capture real screenshots yourself after the corresponding task succeeds. Use a window crop that excludes browser address bars and system notifications; never show the URI, password, session cookie, or hash.
+
+1. Atlas project and Free cluster overview, with no credentials visible.
+2. Connected Compass sidebar and the `screen_shelf_course` database.
+3. Collections list and counts: titles 10, users 5, watchlists 5.
+4. Titles list filtered to `type: "movie"` (5 results).
+5. Titles list filtered to `type: "tv"` (5 results).
+6. Genre filter `genres: "Action"` (4 results).
+7. Release year filter/sort.
+8. ObjectId lookup for Extraction 2.
+9. Watchlist record and relationship aggregation; show names/titles, not hashes.
+10. Indexes tab showing email, slug, and compound user/title unique indexes.
+11. Temporary CRUD insert, updated field, and deleted result, if CRUD screenshots are assigned; then show title count restored to 10.
+12. Application homepage/API response backed by hosted titles.
+
+Take user collection screenshots only with a projection such as `{ name: 1, email: 1, role: 1, _id: 0 }`; this excludes `passwordHash`. No Atlas or Compass screenshots have been created in this milestone.
+
+## 9. Common connection errors
+
+- **IP not on access list / server selection timeout:** recheck that Atlas contains this computer's current public IP. Add only that address; networks may change.
+- **Authentication failed:** confirm the database username/password (not Atlas website login), percent-encode reserved characters in the URI credential section, and ensure the user is assigned on this project.
+- **Authentication succeeds but access denied:** confirm `readWrite` is assigned to `screen_shelf_course` and Compass/application use that same URI database path.
+- **SRV/DNS lookup failure:** check the copied SRV hostname, network DNS, and Atlas cluster status. Do not disable TLS verification.
+- **Missing unique index:** inspect duplicates first. Build the required unique index in Compass; do not start normal app writes until it exists.
+- **Collection list empty:** on a new Atlas database this is expected until Compass creates collections and inserts documents.
+
+## 10. Reproducibility and boundaries
+
+Local regression commands and the exact `SCREEN_SHELF_TEST_*` variables are in [TESTING.md](TESTING.md). Keep those variables pointed to `127.0.0.1:27019/screen_shelf_test`; they are not Atlas variables. The current Atlas check is read-only. It does not prove database write privileges or run a transaction. No Atlas configuration, Compass connection, sample insert, index creation, application startup against Atlas, screenshot, deployment, or public push is claimed.

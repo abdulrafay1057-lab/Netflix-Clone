@@ -72,3 +72,7 @@ The in-app browser could not reach a database-free local preview on `127.0.0.1:4
 6. Test registration, login/session persistence/logout, CSRF failure, guest and standard-user admin denial, and administrator CRUD.
 
 CSS build succeeded (the bundled Browserslist database emitted an outdated-data notice). Node syntax, EJS compilation, poster reference, and Compass sample checks are recorded in the Milestone E report. No browser, Atlas, Compass GUI, embedded playback, or public deployment was verified here. Local transactions do not complete the instructor's Atlas/Compass submission tasks.
+
+## Atlas connectivity preflight (read-only)
+
+After manually configuring `.env` for `screen_shelf_course`, `node scripts/checkAtlasConnection.js` performs a `ping`, reads `hello` topology metadata, lists existing collection names, and reads required unique indexes when collections exist. It refuses non-Atlas hosts or a different database name and prints no URI or credential. It does not create collections/indexes, write fixture documents, or execute a transaction. A replica-set and logical-session `hello` response indicates transaction topology eligibility; it does not prove a transaction commit or write permissions. No Atlas URI was available, so this script has not been run against Atlas. Never run `npm run test:integration` against Atlas; that suite accepts loopback hosts only.

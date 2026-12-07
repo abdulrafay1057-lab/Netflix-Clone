@@ -43,6 +43,9 @@ test('Compass samples contain balanced titles, users, and linked entries',()=>{
  assert.equal(users.length,5);assert.equal(links.length,5);
  const userIds=new Set(users.map(user=>user._id.$oid));const titleIds=new Set(titles.map(title=>title._id.$oid));
  for(const link of links){assert.ok(userIds.has(link.user.$oid));assert.ok(titleIds.has(link.title.$oid));}
+ for(const title of titles){assert.ok(title.createdAt.$date&&Number.isFinite(Date.parse(title.createdAt.$date)));assert.ok(title.updatedAt.$date&&Number.isFinite(Date.parse(title.updatedAt.$date)));assert.match(title.posterPath,/^\/images\/[a-z0-9_-]+\.jpg$/i);assert.match(title.trailerVideoId,/^[A-Za-z0-9_-]{11}$/);}
+ for(const user of users){assert.match(user.email,/^course-reader-0[1-5]@example\.edu$/);assert.match(user.passwordHash,/^\$2[aby]\$12\$/);}
+ for(const link of links)assert.ok(link.addedAt.$date&&Number.isFinite(Date.parse(link.addedAt.$date)));
 });
 
 test('public registration ignores a submitted admin role',async()=>{

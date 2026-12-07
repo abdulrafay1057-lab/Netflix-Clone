@@ -20,8 +20,12 @@
     "trailerVerified": true,
     "featured": true,
     "trending": true,
-    "createdAt": "2026-12-07T16:49:29.329Z",
-    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "createdAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
     "__v": 0
   },
   {
@@ -44,8 +48,12 @@
     "officialTrailerUrl": "https://www.youtube.com/watch?v=iM150ZWovZM",
     "trailerVerified": true,
     "trending": true,
-    "createdAt": "2026-12-07T16:49:29.329Z",
-    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "createdAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
     "__v": 0
   },
   {
@@ -67,8 +75,12 @@
     "trailerVideoId": "Jokpt_LJpbw",
     "officialTrailerUrl": "https://www.youtube.com/watch?v=Jokpt_LJpbw",
     "trailerVerified": true,
-    "createdAt": "2026-12-07T16:49:29.329Z",
-    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "createdAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
     "__v": 0
   },
   {
@@ -90,8 +102,12 @@
     "trailerVideoId": "u9Mv98Gr5pY",
     "officialTrailerUrl": "https://www.youtube.com/watch?v=u9Mv98Gr5pY",
     "trailerVerified": true,
-    "createdAt": "2026-12-07T16:49:29.329Z",
-    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "createdAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
     "__v": 0
   },
   {
@@ -113,8 +129,12 @@
     "trailerVideoId": "2QKg5SZ_35I",
     "officialTrailerUrl": "https://www.youtube.com/watch?v=2QKg5SZ_35I",
     "trailerVerified": true,
-    "createdAt": "2026-12-07T16:49:29.329Z",
-    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "createdAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
     "__v": 0
   },
   {
@@ -138,8 +158,12 @@
     "officialTrailerUrl": "https://www.youtube.com/watch?v=PssKpzB0Ah0",
     "trailerVerified": true,
     "trending": true,
-    "createdAt": "2026-12-07T16:49:29.329Z",
-    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "createdAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
     "__v": 0
   },
   {
@@ -163,8 +187,12 @@
     "officialTrailerUrl": "https://www.youtube.com/watch?v=03u4xyj0TH4",
     "trailerVerified": true,
     "trending": true,
-    "createdAt": "2026-12-07T16:49:29.329Z",
-    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "createdAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
     "__v": 0
   },
   {
@@ -187,8 +215,12 @@
     "officialTrailerUrl": "https://www.youtube.com/watch?v=zgGTVaG2UiQ",
     "trailerVerified": true,
     "trending": true,
-    "createdAt": "2026-12-07T16:49:29.329Z",
-    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "createdAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
     "__v": 0
   },
   {
@@ -210,8 +242,12 @@
     "trailerVideoId": "2nsT9uQPIrk",
     "officialTrailerUrl": "https://www.youtube.com/watch?v=2nsT9uQPIrk",
     "trailerVerified": true,
-    "createdAt": "2026-12-07T16:49:29.329Z",
-    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "createdAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
     "__v": 0
   },
   {
@@ -234,8 +270,12 @@
     "trailerVideoId": "ndl1W4ltcmg",
     "officialTrailerUrl": "https://www.youtube.com/watch?v=ndl1W4ltcmg",
     "trailerVerified": true,
-    "createdAt": "2026-12-07T16:49:29.329Z",
-    "updatedAt": "2026-12-07T16:49:29.329Z",
+    "createdAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-07T18:20:58.973Z"
+    },
     "__v": 0
   }
 ]

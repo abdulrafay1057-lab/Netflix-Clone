@@ -139,3 +139,28 @@ Photo 2's pages, forms, realistic movie/TV data, shared partials, folder structu
 Reproduce the test environment using the Windows PowerShell commands in `TESTING.md`. They use only the dedicated local URI and temporary `SCREEN_SHELF_RUN_DB_TESTS`, `SCREEN_SHELF_TEST_MONGODB_URI`, and `SCREEN_SHELF_TEST_DATABASE` variables. Seed commands and their exact confirmation variables are documented in `README.md` and `DATABASE_DESIGN.md`. No credentials are needed for this local test instance.
 
 Remaining manual tasks: inspect/import through the student's Compass session and capture genuine screenshots; complete the course Atlas task; review browser responsiveness and trailer dialog/playback; review asset redistribution rights before any public repository/deployment. Milestone E did not access Atlas or Compass, deploy or push. The repository had a configured `origin` remote at inspection, which was left unchanged and unused.
+
+## Milestone F — Atlas and Compass preparation (2026-12-07)
+
+### Current verdict
+
+**IN PROGRESS — external steps pending.** The Atlas and Compass instructions, read-only Atlas preflight, and expanded Compass query guide are prepared. The real Atlas cluster, Compass connection, document insertion, Atlas queries, screenshots and Atlas-backed app startup have not been performed or verified.
+
+### Initial inspection
+
+- Checkout was clean on `main` at approved Milestone E commit `f164a1f3ca5f35b384711329492f4a6296561b33`; `origin` was inspected but left unchanged and unused.
+- `MONGODB_URI`, `SESSION_SECRET`, `PORT`, `NODE_ENV`, and optional `TRUST_PROXY` are the current app settings. The local integration suite retains its explicit loopback-only `SCREEN_SHELF_TEST_*` settings.
+- No `.env` existed. A private ignored `.env` was prepared with a locally generated 64-character random session secret; its Atlas URI remains the safe placeholder. `git check-ignore .env` confirmed it is ignored. The secret is not recorded here.
+- MongoDB Compass was not found in the checked Windows program locations. User installation from the official MongoDB download page remains pending.
+- Both instructor photographs were inspected: one specifies the semester stack and layers; the other requires Atlas collections, field/rule/reference design, 5–10 realistic documents in each collection through Compass, queries, and genuine Compass screenshots.
+
+### Preparation and validation
+
+- Added `scripts/checkAtlasConnection.js`, which refuses non-Atlas hosts or a DB name other than `screen_shelf_course`, performs only read commands, reports replica-set/session and existing index metadata, and never prints the URI. It has not been run against Atlas because no URI exists yet.
+- Corrected Compass sample timestamp fields to Extended JSON `$date` values. Local tests validate the 10 title documents (5 movies, 5 TV), 5 synthetic users with bcrypt hashes, 5 valid ObjectId links, poster paths and trailer ID formats. The random sample-user source passwords are discarded, so those five accounts cannot sign in.
+- Added `docs/COMPASS_GUIDE.md` with project/Free-tier setup, scoped DB user and IP guidance, `.env`, Compass entry steps, indexes, account caution, app smoke checks, screenshot checklist and blockers. Expanded `docs/DATABASE_QUERIES.md` with sample-based filters, sorting/projections, expected outcomes, `$lookup`, Mongoose equivalents, and an explicitly unrun temporary CRUD exercise.
+- Updated README, database design, course traceability, testing and deployment guidance. No Atlas or local test database has been seeded or modified for Milestone F.
+
+### Awaiting user participation
+
+Sign into the existing Atlas account, create the separate Screen Shelf project and a Free cluster only if the Atlas UI confirms it is free, create the `screen_shelf_course`-scoped database user and current-IP allowlist entry, then place the URI in the ignored `.env` locally. Install the full MongoDB Compass edition if needed. Keep secrets out of chat and screenshots. When ready, report that the local URI is configured and Compass is installed; then run the read-only check before any manual Compass writes. Do not run the seed scripts against the Atlas course database.

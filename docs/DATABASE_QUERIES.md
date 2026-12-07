@@ -1,49 +1,97 @@
-# MongoDB and Mongoose query examples
+# MongoDB Compass query and CRUD exercise
 
-Use the following in `mongosh` after selecting the `screenshelf` database, or adapt the Mongoose examples in a Node.js script.
+Use these examples after manually populating `screen_shelf_course` in Compass. The expected outcomes below are derived from the prepared course sample files, not from an Atlas query; Atlas has not been connected in this milestone. Sample ObjectIds are fixed values in `docs/compass/*.sample.json`.
+
+In Compass, select a collection, enter the MongoDB expression into **Filter**, optionally enter the listed documents under **Options → Sort** and **Project**, then click **Find**. Field names and case matter (`genres`, `releaseYear`, `trailerVideoId`, `user`, `title`). Compass query expressions use shell notation such as `ObjectId("...")`.
+
+## Read queries
+
+| Purpose / collection | Filter | Sort | Projection | Expected result from samples | Equivalent Mongoose |
+|---|---|---|---|---|---|
+| All titles — `titles` | `{}` | `{}` | `{}` | 10 documents | `Title.find({})` |
+| Movies — `titles` | `{ type: "movie" }` | `{ title: 1 }` | `{ title: 1, type: 1, releaseYear: 1 }` | 5 movies | `Title.find({ type: 'movie' }).sort({ title: 1 }).select('title type releaseYear')` |
+| TV shows — `titles` | `{ type: "tv" }` | `{ title: 1 }` | `{ title: 1, type: 1, releaseYear: 1 }` | 5 TV titles | `Title.find({ type: 'tv' }).sort({ title: 1 }).select('title type releaseYear')` |
+| Action genre — `titles` | `{ genres: "Action" }` | `{ title: 1 }` | `{ title: 1, type: 1, genres: 1 }` | 4: Extraction 2, Atlas, Venom, The Witcher | `Title.find({ genres: 'Action' }).sort({ title: 1 }).select('title type genres')` |
+| Released after 2020 — `titles` | `{ releaseYear: { $gt: 2020 } }` | `{ releaseYear: -1, title: 1 }` | `{ title: 1, releaseYear: 1, type: 1 }` | 5: Damsel, Atlas, Wednesday, Squid Game, Extraction 2 | `Title.find({ releaseYear: { $gt: 2020 } }).sort({ releaseYear: -1, title: 1 }).select('title releaseYear type')` |
+| Trending — `titles` | `{ trending: true }` | `{ title: 1 }` | `{ title: 1, trending: 1 }` | 5: Extraction 2, Damsel, Stranger Things, Wednesday, Squid Game | `Title.find({ trending: true }).sort({ title: 1 }).select('title trending')` |
+| Featured — `titles` | `{ featured: true }` | `{}` | `{ title: 1, featured: 1 }` | 1: Extraction 2 | `Title.find({ featured: true }).select('title featured')` |
+| Specific title — `titles` | `{ slug: "damsel" }` | `{}` | `{ title: 1, slug: 1, type: 1, releaseYear: 1 }` | Damsel, one document | `Title.findOne({ slug: 'damsel' }).select('title slug type releaseYear')` |
+| ObjectId lookup — `titles` | `{ _id: ObjectId("665000000000000000000001") }` | `{}` | `{ title: 1, slug: 1, type: 1 }` | Extraction 2, one document | `Title.findById('665000000000000000000001').select('title slug type')` |
+| One user's watchlist — `watchlists` | `{ user: ObjectId("665000000000000000000065") }` | `{ addedAt: -1 }` | `{ user: 1, title: 1, addedAt: 1 }` | 1 link: Course Reader 01 → Extraction 2 | `Watchlist.find({ user: '665000000000000000000065' }).sort({ addedAt: -1 }).populate('title', 'title slug type')` |
+
+The title sample IDs are `...0001` through `...000a`; the user IDs are `...0065` through `...0069`. Copy complete 24-character IDs from the JSON rather than typing the ellipses. Keep `_id` out of public screenshots if the instructor asks to avoid identifiers.
+
+## Sorting, projection and limit
+
+| Goal / collection | Filter | Sort | Projection | Expected result | Equivalent Mongoose |
+|---|---|---|---|---|---|
+| Alphabetical titles — `titles` | `{}` | `{ title: 1 }` | `{ title: 1, type: 1 }` | All 10 ordered A→Z | `Title.find({}).sort({ title: 1 }).select('title type')` |
+| Newest first — `titles` | `{}` | `{ releaseYear: -1, title: 1 }` | `{ title: 1, releaseYear: 1 }` | Damsel and Atlas (2024) appear before the 2023 titles | `Title.find({}).sort({ releaseYear: -1, title: 1 }).select('title releaseYear')` |
+| Safe public user fields — `users` | `{}` | `{ email: 1 }` | `{ name: 1, email: 1, role: 1, _id: 0 }` | 5 synthetic users; excludes `passwordHash` | `User.find({}).sort({ email: 1 }).select('name email role -_id')` |
+| First three titles — `titles` | `{}` | `{ title: 1 }` | `{ title: 1, type: 1 }` | 3 alphabetical results | `Title.find({}).sort({ title: 1 }).select('title type').limit(3)` |
+
+Avoid the mixed inclusion/exclusion projection `{ passwordHash: 0, name: 1 }`; the inclusion-only user projection above both selects the public fields and omits the hash. Do not screenshot user documents in the default unprojected view.
+
+## Show the watchlist relationships
+
+1. In `watchlists`, filter `{ user: ObjectId("665000000000000000000065") }`. The sample record should contain `user: ...0065` and `title: ...0001`.
+2. In `users`, filter `{ _id: ObjectId("665000000000000000000065") }` to verify the referenced person is Course Reader 01. In `titles`, filter `{ _id: ObjectId("665000000000000000000001") }` to verify Extraction 2. MongoDB stores the references as ObjectIds; these collections are related by those values.
+3. Optional Compass Aggregations example, starting in `watchlists`:
 
 ```javascript
-db.titles.find({ type: "movie" })
-db.titles.find({ type: "tv" })
-db.titles.find({ genres: "Drama" })
-db.titles.find({ featured: true })
-db.titles.find({ trending: true })
-db.titles.find({ title: /witcher/i })
-db.titles.find({ $or: [{ title: /action/i }, { genres: /action/i }] })
-db.titles.find({ type: "movie", genres: "Action" })
-db.titles.find({ type: "movie" }).sort({ releaseYear: -1 })
-db.titles.findOne({ _id: ObjectId("665000000000000000000010") })
-db.watchlists.find({ user: ObjectId("665000000000000000000001") }).toArray()
-db.titles.insertOne({ title: "Sample Film", slug: "sample-film", type: "movie", description: "A sufficiently detailed description.", releaseYear: 2024, genres: ["Drama"], durationMinutes: 100, posterPath: "/images/sample.jpg" })
-db.titles.updateOne({ slug: "sample-film" }, { $set: { trending: true } })
-db.titles.deleteOne({ slug: "sample-film" })
-db.titles.countDocuments({ type: "movie" })
-db.titles.countDocuments({ type: "tv" })
+[
+  { $match: { user: ObjectId("665000000000000000000065") } },
+  { $lookup: { from: "users", localField: "user", foreignField: "_id", as: "userRecord" } },
+  { $unwind: "$userRecord" },
+  { $lookup: { from: "titles", localField: "title", foreignField: "_id", as: "titleRecord" } },
+  { $unwind: "$titleRecord" },
+  { $project: { _id: 0, addedAt: 1, "userRecord.name": 1, "userRecord.email": 1, "titleRecord.title": 1, "titleRecord.type": 1 } }
+]
 ```
 
-Mongoose equivalents:
+Expected sample output: Course Reader 01, `course-reader-01@example.edu`, Extraction 2, type `movie`. Equivalent Mongoose:
 
 ```javascript
-const movies = await Title.find({ type: 'movie' });
-const shows = await Title.find({ type: 'tv' });
-const drama = await Title.find({ genres: 'Drama' });
-const featured = await Title.find({ featured: true });
-const trending = await Title.find({ trending: true });
-const matches = await Title.find({ title: { $regex: 'witcher', $options: 'i' } });
-const titleOrGenre = await Title.find({ $or: [{ title: { $regex: 'action', $options: 'i' } }, { genres: { $regex: 'action', $options: 'i' } }] });
-const actionMovies = await Title.find({ type: 'movie', genres: 'Action' });
-const newestFirst = await Title.find({ type: 'movie' }).sort({ releaseYear: -1 });
-const oneTitle = await Title.findById(id);
-const saved = await Watchlist.find({ user: userId }).populate('title');
-const created = await Title.create(validTitleObject);
-const updated = await Title.findByIdAndUpdate(id, { $set: changes }, { new: true, runValidators: true });
-await Watchlist.deleteMany({ title: id });
-await Title.findByIdAndDelete(id);
-const [movieCount, showCount] = await Promise.all([Title.countDocuments({ type: 'movie' }), Title.countDocuments({ type: 'tv' })]);
+Watchlist.find({ user: '665000000000000000000065' })
+  .populate('user', 'name email role')
+  .populate('title', 'title type slug');
 ```
 
-In Compass, open the collection, enter a MongoDB filter in **Filter**, enter sort JSON in **Options → Sort**, and use **Aggregations** or the collection document count to verify counts. For a watchlist ownership query, filter by the logged-in user's actual ObjectId; never copy an example ObjectId as if it were a real account. Capture genuine Compass screenshots only after connecting your own database.
+## Temporary CRUD demonstration
 
-## Milestone E database-backed search check
+This is a mutating Atlas exercise. First capture the initial 10-title count and get explicit authorization before running it. If the database is not exactly the intended course dataset, stop. Use a unique suffix in the slug and filter by that exact slug for every action; do not delete a course title.
 
-`npm run test:integration` queried actual records through `/api/titles/search` and `/api/titles`. It covered case-insensitive title matching, genre matching, combined exact type/genre filters, title sorting, empty and whitespace-only queries, regex metacharacters, invalid query value types, an 80-character input cap, and the 30-result search cap. Query values are converted to bounded strings and regex metacharacters escaped before building the MongoDB filter; request parameters cannot supply operators or replace the filter structure. The local suite passed; browser-side search interactions and Atlas query planning remain separate manual tasks.
+Create one temporary movie through Compass **Insert Document** in `titles`:
+
+```javascript
+{
+  title: "Compass Demo Temporary",
+  slug: "compass-demo-temp-<your-unique-suffix>",
+  type: "movie",
+  description: "Temporary document for the Compass CRUD exercise.",
+  releaseYear: 2026,
+  genres: ["Drama"],
+  durationMinutes: 90,
+  posterPath: "/images/damsel.jpg",
+  trailerVerified: false,
+  featured: false,
+  trending: false
+}
+```
+
+Then verify, update, verify, and remove only that temporary document:
+
+| Step | Collection | Filter | Update | Expected | Mongoose equivalent |
+|---|---|---|---|---|---|
+| Insert | `titles` | (document above) | — | 11 titles temporarily | `Title.create({ title, slug, type: 'movie', description, releaseYear: 2026, genres: ['Drama'], durationMinutes: 90, posterPath: '/images/damsel.jpg' })` |
+| Retrieve | `titles` | `{ slug: "compass-demo-temp-<your-unique-suffix>" }` | — | Exactly the temporary document | `Title.findOne({ slug })` |
+| Update | `titles` | same unique slug | `{ $set: { featured: true } }` | `featured` becomes `true` | `Title.findOneAndUpdate({ slug }, { $set: { featured: true } }, { new: true, runValidators: true })` |
+| Delete | `titles` | same unique slug | — | No match; count returns to 10 | `Title.findOneAndDelete({ slug })` |
+
+In Compass, verify the update before deleting and confirm the 10 course titles remain. Never use an empty filter in a delete operation. These operations have not been run against Atlas.
+
+## Application search versus Compass query filters
+
+The application API also checks title/genre text with case-insensitive, escaped patterns and caps results. Those API behaviors passed against real local MongoDB in Milestone E. They are not a substitute for the Compass queries above. Browser-side live search, Atlas performance, and the Atlas-backed application remain unverified until those manual checks are complete.
+
+See [COMPASS_GUIDE.md](COMPASS_GUIDE.md) for the current Atlas setup, document insertion, index, connection and screenshot instructions.

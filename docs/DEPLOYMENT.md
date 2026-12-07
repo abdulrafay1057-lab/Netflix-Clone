@@ -4,13 +4,13 @@ Deployment has not been performed. It requires the student's Atlas and hosting a
 
 ## Prepare the database
 
-1. Create an Atlas project and database named `screenshelf`.
-2. Create a database user with a long unique password and allow only your deployment host's egress IP where practical.
+1. Create a separate Atlas project for Screen Shelf and a Free cluster if it is available. Use the course logical database name `screen_shelf_course`; do not reuse Hostel Management System resources.
+2. Create a dedicated database user with `readWrite` only on `screen_shelf_course` and allow only the required current IPs. Avoid broad network access.
 3. Copy the Atlas SRV URI. Keep its username/password private and URL-encode special characters.
 4. Add `MONGODB_URI` to the hosting provider's environment settings. Do not commit `.env`.
-5. Do not use production Atlas data for course seeding. For course sample preparation, point the seed only at an explicitly disposable development database whose name includes `dev`; set matching `SEED_DATABASE_NAME` and `CONFIRM_DEVELOPMENT_SEED=I_AM_SEEDING_<database-name>` plus `NODE_ENV=development`.
-6. Run `npm run seed` for 10 course titles, five demo users and five watchlist links; optionally run `npm run seed:expanded` for all 17 titles. The scripts are additive, skip existing rows, and never delete records. Use `npm run samples:compass` to prepare JSON import files; the required Compass exercise and screenshots must be completed manually.
-7. Provision production administrator credentials separately with `npm run admin:create` using private `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` environment variables. Never use the seed accounts in production.
+5. For the course exercise, create the initial 10 titles, 5 users and 5 watchlists through Compass as instructed in `COMPASS_GUIDE.md`; take evidence before any additional account is created. Do not run a seed script against `screen_shelf_course`.
+6. For local development only, `npm run seed` or `npm run seed:expanded` can populate a separately named disposable database containing `dev`; set matching `SEED_DATABASE_NAME`, `CONFIRM_DEVELOPMENT_SEED=I_AM_SEEDING_<database-name>`, and `NODE_ENV=development`. The scripts are additive and never delete records. Compass sample files are prepared by `npm run samples:compass`.
+7. Provision an administrator only after the initial five-user course evidence is captured. Use a new email, distinct from the Compass sample users, and private `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` values with `npm run admin:create`. Never use seed accounts in production.
 
 ## Deploy the Node application
 

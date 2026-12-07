@@ -86,7 +86,7 @@ JSON: `GET /api/titles`, `GET /api/titles/search`, `GET /api/titles/:id`, `GET/P
 
 ## Database and Compass
 
-Schema, fields, constraints, relationships, and Compass import instructions are in [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md). Query examples are in [docs/DATABASE_QUERIES.md](docs/DATABASE_QUERIES.md). All 17 catalogue records have official trailer references; their publisher and season context, source verification and untested embed status are recorded in [docs/ASSET_SOURCES.md](docs/ASSET_SOURCES.md).
+Schema, fields, constraints, relationships, and local MongoDB results are in [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md). The Atlas and manual Compass exercise is in [docs/COMPASS_GUIDE.md](docs/COMPASS_GUIDE.md), with query filters and Mongoose equivalents in [docs/DATABASE_QUERIES.md](docs/DATABASE_QUERIES.md). All 17 catalogue records have official trailer references; their publisher and season context, source verification and untested embed status are recorded in [docs/ASSET_SOURCES.md](docs/ASSET_SOURCES.md).
 
 ## Test
 
@@ -94,7 +94,7 @@ Schema, fields, constraints, relationships, and Compass import instructions are 
 npm test
 ```
 
-The Milestone E offline run of `npm test` passed 23 checks and skipped the 11 opt-in database cases. Separately, `npm run test:integration` ran all 11 cases against an isolated local MongoDB replica set: 11 passed, 0 failed, 0 skipped. Default and expanded seed modes were verified on separate development databases. No Atlas connection or Compass GUI exercise was performed; browser layout and trailer playback remain manual. See [docs/TESTING.md](docs/TESTING.md), [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md), and the [Milestone E implementation report](docs/IMPLEMENTATION_REPORT.md).
+Milestone E's offline run of `npm test` passed 23 checks and skipped the 11 opt-in database cases; separately, all 11 integration cases passed against the isolated local replica set. Default and expanded seed modes were verified locally. Atlas and Compass are not configured yet; follow [docs/COMPASS_GUIDE.md](docs/COMPASS_GUIDE.md) for the manual setup and [docs/TESTING.md](docs/TESTING.md) for local regression commands. Browser layout and trailer playback remain manual.
 
 ## Security and content policy
 

@@ -8,7 +8,7 @@ const {courseTitles}=require('./seed');
 async function main(){
  const base=0x665000000000000000000000n;
  const oid=n=>({$oid:(base+BigInt(n)).toString(16).padStart(24,'0')});
- const now=new Date().toISOString();
+ const now={$date:new Date().toISOString()};
  const titles=courseTitles.map((record,i)=>({_id:oid(i+1),...record,createdAt:now,updatedAt:now,__v:0}));
  const users=[];
  for(let i=1;i<=5;i++)users.push({_id:oid(100+i),name:`Course Reader ${String(i).padStart(2,'0')}`,email:`course-reader-${String(i).padStart(2,'0')}@example.edu`,passwordHash:await bcrypt.hash(crypto.randomBytes(32).toString('base64url'),12),role:'user',createdAt:now,updatedAt:now,__v:0});
