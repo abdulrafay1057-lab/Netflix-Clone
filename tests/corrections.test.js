@@ -36,13 +36,14 @@ test('development seed requires an explicit development database confirmation',(
  for(const title of titles){assert.equal(title.trailerVerified,true);assert.match(title.trailerVideoId,/^[A-Za-z0-9_-]{11}$/);assert.equal(title.officialTrailerUrl,`https://www.youtube.com/watch?v=${title.trailerVideoId}`);}
 });
 
-test('database target guard isolates remote connections to netflix_clone_db',()=>{
+test('database target guard isolates remote connections to the confirmed Netflix Clone Atlas endpoint',()=>{
  for(const name of ['screen_shelf_test','screen_shelf_dev','screen_shelf_seed_dev','screen_shelf_expanded_dev']) {
   assert.equal(validateDatabaseTarget(`mongodb://127.0.0.1:27017/${name}`).databaseName,name);
  }
- assert.equal(validateDatabaseTarget('mongodb+srv://user:pass@netflix-clone-cluster.abc123.mongodb.net/netflix_clone_db?retryWrites=true&w=majority').databaseName,'netflix_clone_db');
- assert.throws(()=>validateDatabaseTarget('mongodb+srv://user:pass@netflix-clone-cluster.abc123.mongodb.net/screen_shelf_course'),/Refusing Atlas database/);
- assert.throws(()=>validateDatabaseTarget('mongodb+srv://user:pass@netflix-clone-cluster.abc123.mongodb.net/screen_shelf_seed_dev'),/Refusing Atlas database/);
+ assert.equal(validateDatabaseTarget('mongodb+srv://user:pass@netflix-clone-cluster.6aqw5kt.mongodb.net/netflix_clone_db?retryWrites=true&w=majority').databaseName,'netflix_clone_db');
+ assert.throws(()=>validateDatabaseTarget('mongodb+srv://user:pass@netflix-clone-cluster.6aqw5kt.mongodb.net/screen_shelf_course'),/Refusing Atlas database/);
+ assert.throws(()=>validateDatabaseTarget('mongodb+srv://user:pass@netflix-clone-cluster.6aqw5kt.mongodb.net/screen_shelf_seed_dev'),/Refusing Atlas database/);
+ assert.throws(()=>validateDatabaseTarget('mongodb+srv://user:pass@netflix-clone-cluster.otherhash.mongodb.net/netflix_clone_db'),/Refusing Atlas cluster host/);
  assert.throws(()=>validateDatabaseTarget('mongodb+srv://user:pass@hostel-cluster.abc123.mongodb.net/netflix_clone_db'),/Refusing Atlas cluster host/);
  assert.throws(()=>validateDatabaseTarget('mongodb://remote.example.net/netflix_clone_db'),/Refusing remote database host/);
 });
@@ -51,7 +52,7 @@ test('database connection rejects an unintended remote target before connecting'
  const mongoose=require('mongoose');const original=mongoose.connect;let called=false;
  mongoose.connect=async()=>{called=true;};
  try {
-  await assert.rejects(connectDatabase('mongodb+srv://user:pass@netflix-clone-cluster.abc123.mongodb.net/screen_shelf_course'),/Refusing Atlas database/);
+  await assert.rejects(connectDatabase('mongodb+srv://user:pass@netflix-clone-cluster.6aqw5kt.mongodb.net/screen_shelf_course'),/Refusing Atlas database/);
   assert.equal(called,false);
  } finally { mongoose.connect=original; }
 });

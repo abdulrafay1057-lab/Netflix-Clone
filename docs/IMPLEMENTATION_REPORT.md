@@ -174,11 +174,18 @@ Sign into the existing Atlas account, create the separate Netflix Clone project 
 ### Local isolation changes
 
 - Replaced the superseded course database name in Atlas setup, Compass, deployment, test, and database guidance. `.env.example` now names `netflix_app_user` and the `netflix_clone_db` URI path.
-- `config/db.js` validates the URI before connecting. Local MongoDB targets remain available; remote targets must use an Atlas `*.mongodb.net` host beginning `netflix-clone-cluster.` and database `netflix_clone_db`. Other remote hosts, Atlas clusters, and Atlas database names are refused before the application can write.
+- `config/db.js` validates the URI before connecting. Local MongoDB targets remain available; remote targets must use the exact Atlas host `netflix-clone-cluster.6aqw5kt.mongodb.net` and database `netflix_clone_db`. Other remote hosts, Atlas clusters, and Atlas database names are refused before the application can write.
 - Development seeding now explicitly rejects non-loopback hosts while preserving local development databases. The local integration suite and its `screen_shelf_test` replica-set guard were not changed.
 - `scripts/checkAtlasConnection.js` is read-only and checks connected database, cluster hostname, authenticated username, exact `readWrite` role scope, ping, replica set/session topology, and existing indexes without printing secrets.
-- The ignored `.env` retains only an Atlas URI template until the user finishes creating the new project resources. Its session secret was regenerated locally for this project and is not recorded here. No database writes or Atlas connection attempts were made.
+- The ignored `.env` still contains URI placeholders, so the preflight stopped before network I/O. Its missing session secret was regenerated locally for this project and is not recorded here. No Atlas connection was established and no database writes occurred.
 
 ### Verification and remaining actions
 
 The focused database guard run passed all 3 selected tests, including the local-only seed safeguard and rejection-before-connect check. Atlas project creation, actual cluster availability, user role, network access, URI, permission response, and connectivity remain unverified until the user completes the manual Atlas steps and privately configures `.env`. Compass imports, document insertion, browser acceptance, and deployment are outside this milestone.
+
+## Milestone F.1.1 — Atlas connection verification (2026-12-08)
+
+- The user supplied the intended Atlas host `netflix-clone-cluster.6aqw5kt.mongodb.net`; the application and preflight now require that exact host and `netflix_clone_db`.
+- The read-only preflight was invoked with process-level `MONGODB_URI` overrides removed, but `.env` still contained placeholder syntax and no `SESSION_SECRET`. It refused before attempting a network connection. A new local 64-character session secret was generated; the URI remains user-configured data and was not overwritten.
+- No Atlas credentials, project resources, or Hostel Management System resources were accessed. No database writes occurred. The authenticated user, effective permissions, replica-set/session support, and actual connectivity remain unverified.
+- Compass was not found at checked executable locations or in the Windows uninstall registry.

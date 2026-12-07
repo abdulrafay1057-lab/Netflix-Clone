@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const EXPECTED_ATLAS_DATABASE = 'netflix_clone_db';
-const EXPECTED_ATLAS_CLUSTER_PREFIX = 'netflix-clone-cluster.';
+const EXPECTED_ATLAS_HOST = 'netflix-clone-cluster.6aqw5kt.mongodb.net';
 
 function parseDatabaseTarget(uri) {
   if (!uri || uri.includes('<')) throw new Error('Set MONGODB_URI in .env before starting the application.');
@@ -24,7 +24,7 @@ function validateDatabaseTarget(uri = process.env.MONGODB_URI) {
     if (!parsed.hostname.toLowerCase().endsWith('.mongodb.net')) {
       throw new Error('Refusing remote database host. Use local MongoDB or the approved Netflix Clone Atlas cluster.');
     }
-    if (!parsed.hostname.toLowerCase().startsWith(EXPECTED_ATLAS_CLUSTER_PREFIX)) {
+    if (parsed.hostname.toLowerCase() !== EXPECTED_ATLAS_HOST) {
       throw new Error('Refusing Atlas cluster host. Use only netflix-clone-cluster for remote connections.');
     }
     if (databaseName !== EXPECTED_ATLAS_DATABASE) {

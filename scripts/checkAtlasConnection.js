@@ -2,7 +2,7 @@ require('dotenv').config();
 const mongoose=require('mongoose');
 
 const expectedDatabase='netflix_clone_db';
-const expectedClusterPrefix='netflix-clone-cluster.';
+const expectedClusterHost='netflix-clone-cluster.6aqw5kt.mongodb.net';
 const expectedUsername='netflix_app_user';
 const expectedRole={role:'readWrite',db:expectedDatabase};
 
@@ -11,7 +11,7 @@ async function checkAtlasConnection(){
  let parsed;
  try{parsed=new URL(uri);}catch{throw new Error('MONGODB_URI is missing or invalid.');}
  const database=decodeURIComponent(parsed.pathname.replace(/^\//,''));
- if(!['mongodb:','mongodb+srv:'].includes(parsed.protocol)||database!==expectedDatabase||!parsed.hostname.toLowerCase().endsWith('.mongodb.net')||!parsed.hostname.toLowerCase().startsWith(expectedClusterPrefix)){
+ if(!['mongodb:','mongodb+srv:'].includes(parsed.protocol)||database!==expectedDatabase||parsed.hostname.toLowerCase()!==expectedClusterHost){
   throw new Error('Refusing connection: configure the approved Netflix Clone Atlas URI for netflix_clone_db.');
  }
 

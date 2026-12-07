@@ -55,7 +55,7 @@ After the URI is configured, run:
 node scripts/checkAtlasConnection.js
 ```
 
-The check refuses any database name except `netflix_clone_db` and any host outside `*.mongodb.net`. It verifies the actual connected database and checks that Atlas reports exactly one authenticated role: `readWrite` on `netflix_clone_db`. It performs a ping, reads `hello` topology information, lists existing collection names, inspects existing required unique indexes where collections exist, starts/ends a driver session, and prints no URI, password, or username. It makes no database writes. With a fresh cluster, an empty collection list and missing indexes are expected. Replica-set and logical-session values indicate transaction topology eligibility; they do not execute or prove a transaction commit.
+The check refuses any database other than `netflix_clone_db` and any host other than `netflix-clone-cluster.6aqw5kt.mongodb.net`. It verifies the actual connected database and checks that Atlas reports exactly one authenticated role: `readWrite` on `netflix_clone_db`. It performs a ping, reads `hello` topology information, lists existing collection names, inspects existing required unique indexes where collections exist, starts/ends a driver session, and prints no URI, password, or username. It makes no database writes. With a fresh cluster, an empty collection list and missing indexes are expected. Replica-set and logical-session values indicate transaction topology eligibility; they do not execute or prove a transaction commit.
 
 ## 3. Connect MongoDB Compass
 
