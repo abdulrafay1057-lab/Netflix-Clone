@@ -1,6 +1,6 @@
 # Database design
 
-Screen Shelf uses MongoDB with Mongoose. The application has three collections: `users`, `titles`, and `watchlists`. The hosted Atlas database is configured by `MONGODB_URI`; no Atlas account or connection has been supplied, so live collection creation has not been claimed.
+Screen Shelf uses MongoDB with Mongoose. The application has three collections: `users`, `titles`, and `watchlists`. Milestone E verified these schemas and indexes against a local MongoDB 9.0.8 replica set. No Atlas connection was made; the local results do not satisfy the separate Atlas/Compass submission exercise.
 
 ## Relationship diagram
 
@@ -83,9 +83,23 @@ PowerShell Compass preparation example: set `NODE_ENV`, `MONGODB_URI`, `SEED_DAT
 
 To inspect through Compass, choose either manual import from the sanitized JSON files or the authorized course seed on your own disposable development database. Inspect collection documents, references, and indexes; run filters in `DATABASE_QUERIES.md`; capture genuine screenshots of each collection, a filtered title query, and a populated watchlist. Never include credentials in screenshots. Atlas access and screenshots remain pending.
 
+### Milestone E local results (2026-12-07)
+
+The isolated instance uses replica set `screenShelfTestRs`, binds only to `127.0.0.1:27019`, stores files under `%LOCALAPPDATA%\ScreenShelf-Mongo-Test\data` and logs under `%LOCALAPPDATA%\ScreenShelf-Mongo-Test\logs`, and runs MongoDB 9.0.8. It is separate from the default MongoDB service on 27017 and the other project's replica set on 27018. `hello` reported this node as `PRIMARY`; Mongoose transactions and MongoStore session persistence succeeded.
+
+| Local database | Users | Titles | Watchlists | Watchlist refs valid |
+|---|---:|---:|---:|---:|
+| `screen_shelf_test` after teardown | 0 | 0 | 0 | 0 |
+| `screen_shelf_seed_dev` (default) | 5 | 10 (5 movies, 5 TV) | 5 | 5 |
+| `screen_shelf_expanded_dev` | 5 | 17 | 5 | 5 |
+
+Both seed modes were run twice. The second run reported zero new users and links, and the code reports that no existing records were deleted or overwritten. All seeded titles referenced poster paths in the expected `/images/<name>.jpg` form and 11-character trailer IDs; playback was not tested. The test database's actual indexes include unique `users.email_1`, `titles.slug_1`, and `watchlists.user_1_title_1`, plus the declared title text and type/year indexes. Exact setup and test commands are in `TESTING.md`.
+
 ### Consistency when saving and deleting
 
-Both adding a title to a watchlist and deleting the title use MongoDB transactions. A save increments the title document's `__v` field inside its transaction before inserting the user's link. A delete writes the title and removes its links in the same transaction. Those writes make a save and delete contend on the same title document: MongoDB retries one transaction, so the save either finishes before the delete (and its link is deleted), or retries after deletion and reports that the title is missing. The unique `{ user: 1, title: 1 }` index is the final duplicate guard. Duplicate-key errors count as an already-saved result only when the error names that expected index and the matching row is confirmed. Transactions require a replica set such as Atlas; the code has no non-transactional fallback. Real concurrent and rollback checks need a dedicated local replica set and remain pending.
+Both adding a title to a watchlist and deleting the title use MongoDB transactions. A save increments the title document's `__v` field inside its transaction before inserting the user's link. A delete writes the title and removes its links in the same transaction. Those writes make a save and delete contend on the same title document: MongoDB retries one transaction, so the save either finishes before the delete (and its link is deleted), or retries after deletion and reports that the title is missing. The unique `{ user: 1, title: 1 }` index is the final duplicate guard. Duplicate-key errors count as an already-saved result only when the error names that expected index and the matching row is confirmed. Transactions require a replica set; the code has no non-transactional fallback.
+
+The local suite passed 120 overlapping saves (12 calls in each of 10 rounds), alternating initial save/delete call order in 10 save/delete rounds, administrator deletion of a title with two user links, and an injected failure after both delete writes were staged. MongoDB showed the title and original link still present after rollback, and no orphan after successful deletes/races. These bounded runs do not exhaust every scheduler or network failure and do not substitute for the course Atlas demonstration.
 
 ### Existing Better Call Saul poster paths
 

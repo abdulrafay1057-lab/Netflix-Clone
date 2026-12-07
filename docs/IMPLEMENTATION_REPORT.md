@@ -1,5 +1,7 @@
 # Milestone C implementation report
 
+> Historical Milestone C findings and their then-current verification are preserved below. The Milestone E addendum at the end records the completed local MongoDB verification and supersedes the earlier pending database statements.
+
 ## 1. Overall verdict
 
 **PASS WITH CONDITIONS.** The source corrections, seed preparation, sample files, documentation and available local checks are complete. Real transaction/concurrency checks, the database seed, Compass screenshots, browser review and external course deliverables remain pending and are not represented as complete.
@@ -95,10 +97,45 @@ Unit, mocked-handler and local HTTP checks are distinguished from real database 
 - Create the student's GitHub repository and checkpoint history, then perform the course's public deployment with their own accounts after review.
 - If an existing user database contains the misspelled Better Call Saul image path, inspect it and perform the documented targeted manual migration separately.
 
-No Git, Atlas, Compass account, hosting account or deployment work was performed.
+Milestone C did not perform Atlas, Compass account, hosting account or deployment work.
 
 ## 9. Final course compliance
 
 Photo 1's architecture and implementation layers are represented in the existing EJS/CSS/vanilla-JS/Express/MVC/API/session/Mongoose source, with the requested correction tests and docs. Responsive styling is implemented and CSS builds; live viewport inspection remains open.
 
 Photo 2's pages, forms, realistic movie/TV data, shared partials, folder structure, models, relationships, queries, CRUD, accounts and API are implemented. The course-sized data is ready in both additive seed selection and sanitized Compass import files. The required manual Compass work, screenshots, regular GitHub checkpoint commits and hosted deployment remain outstanding. The project therefore has a reviewable corrected implementation, but the external submission evidence has not been completed.
+
+## Milestone E — real MongoDB addendum (2026-12-07)
+
+### Verdict
+
+**PASS WITH CONDITIONS.** All 11 opt-in database integration tests passed on an isolated local MongoDB replica set; default and expanded seeds passed twice each. The course's Atlas/Compass evidence, browser review, trailer playback, and public deployment remain separate tasks and are not claimed here.
+
+### Starting checkpoint and isolation
+
+- Project: `C:\Users\laptop\OneDrive\Desktop\netflix_clone`; branch `main`; clean starting tree; baseline `d8616cfe9c167b08ee65d73a1f5802c5e02dac6e`.
+- Installed MongoDB 9.0.8 at `C:\Program Files\MongoDB\Server\9.0\bin\mongod.exe`; `mongosh` was unavailable, so the installed project MongoDB Node driver initialized the replica set.
+- Created `screenShelfTestRs`, single-node PRIMARY on `127.0.0.1:27019`, with data/log paths under `%LOCALAPPDATA%\ScreenShelf-Mongo-Test\`. The existing default service on 27017 and separate Hostel Management replica set on 27018 were not changed or queried.
+- The existing integration suite requires database name `screen_shelf_test` (it takes precedence over the suggested `screen_shelf_integration_test`). The test guard checks that exact name, explicit URI/database match, and loopback-only host; Atlas is rejected. The database was initially empty and after test cleanup had zero fixture records. No database was dropped.
+- MongoStore used a unique per-run session collection. Cleanup deletes documents only from that test-owned collection. Account/catalogue cleanup filters by this run's generated email/slug values.
+
+### Verified behavior and findings
+
+- Database suite: **11 total, 11 passed, 0 failed, 0 skipped**. Authentication covered normalized registration, bcrypt hash, duplicate email, invalid credentials, session regeneration and persisted MongoDB session, protected profile, logout invalidation and no rendered hash exposure. Public registration's admin role was ignored.
+- Authorization covered guest/user/admin dashboard access, direct API admin create/update/delete denial, watchlist auth, ownership and CSRF behavior. Catalogue tests used API movie and TV writes, metadata/type changes, persistence reads, conditional field validation, bad poster/trailer, duplicate slug, invalid/missing IDs and delete responses. Search used real MongoDB rows for title/genre/case/type filters, sorting, empty/space/special inputs, 30-result cap, escaped regex and malformed parameter shapes.
+- Watchlist tests verified API 201 then 200 save, one stored link, removal/idempotent repeated removal and ownership. Twelve overlapping saves × ten rounds produced one link each. Admin title deletion with two users' links removed both atomically. The rollback injection ran after title and link deletions were staged in the transaction; after abort, MongoDB still held the title and original link. Ten overlapping save/delete runs with alternating call order left no title or dangling link.
+- Actual indexes read from MongoDB: unique `{ email: 1 }`, unique `{ slug: 1 }`, unique `{ user: 1, title: 1 }`; title text and type/year indexes were also present.
+- Default seed database: 10 titles (5 movies/5 TV), 5 users, 5 valid links. Expanded database: 17 titles, 5 users, 5 valid links. Each mode was repeated; reruns added zero users/links and the additive script reported no deletions or overwrites. Poster paths and trailer ID formats passed checks. Embedded playback was not tested.
+- Initial real run had two failing test assertions/fixture issues: a Mongoose `.exists()` result was compared by identity to `true`; then a fixture reused a watchlist link from the prior scenario. The tests were corrected to assert document existence and isolate/reset fixtures. A later missing-record test first received 400 because its payload was invalid; it was corrected to send a valid update body, and then returned 404. No application defect requiring a production-code change was demonstrated.
+
+### Final regression checks
+
+- `npm test`: **34 total, 23 passed, 0 failed, 11 skipped**. Those 11 are the opt-in database cases and are counted separately from the successful database run.
+- `npm run test:integration`: **11 passed, 0 failed, 0 skipped**.
+- `npm run build:css`: passed; emitted the existing outdated Browserslist data notice.
+- JavaScript syntax: 31 files parsed. EJS: 20 templates compiled. Poster validation: 17 references, 0 missing. Compass sample check: 10 titles (5/5), 5 users, 5 valid references.
+- Modified files: `tests/database.integration.test.js`, `README.md`, `docs/TESTING.md`, `docs/DATABASE_DESIGN.md`, `docs/DATABASE_QUERIES.md`, and `docs/COURSE_REQUIREMENTS.md`.
+
+Reproduce the test environment using the Windows PowerShell commands in `TESTING.md`. They use only the dedicated local URI and temporary `SCREEN_SHELF_RUN_DB_TESTS`, `SCREEN_SHELF_TEST_MONGODB_URI`, and `SCREEN_SHELF_TEST_DATABASE` variables. Seed commands and their exact confirmation variables are documented in `README.md` and `DATABASE_DESIGN.md`. No credentials are needed for this local test instance.
+
+Remaining manual tasks: inspect/import through the student's Compass session and capture genuine screenshots; complete the course Atlas task; review browser responsiveness and trailer dialog/playback; review asset redistribution rights before any public repository/deployment. Milestone E did not access Atlas or Compass, deploy or push. The repository had a configured `origin` remote at inspection, which was left unchanged and unused.

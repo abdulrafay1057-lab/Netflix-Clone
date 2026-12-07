@@ -43,3 +43,7 @@ const [movieCount, showCount] = await Promise.all([Title.countDocuments({ type: 
 ```
 
 In Compass, open the collection, enter a MongoDB filter in **Filter**, enter sort JSON in **Options → Sort**, and use **Aggregations** or the collection document count to verify counts. For a watchlist ownership query, filter by the logged-in user's actual ObjectId; never copy an example ObjectId as if it were a real account. Capture genuine Compass screenshots only after connecting your own database.
+
+## Milestone E database-backed search check
+
+`npm run test:integration` queried actual records through `/api/titles/search` and `/api/titles`. It covered case-insensitive title matching, genre matching, combined exact type/genre filters, title sorting, empty and whitespace-only queries, regex metacharacters, invalid query value types, an 80-character input cap, and the 30-result search cap. Query values are converted to bounded strings and regex metacharacters escaped before building the MongoDB filter; request parameters cannot supply operators or replace the filter structure. The local suite passed; browser-side search interactions and Atlas query planning remain separate manual tasks.

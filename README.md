@@ -94,7 +94,7 @@ Schema, fields, constraints, relationships, and Compass import instructions are 
 npm test
 ```
 
-The latest `npm test` run passed 23 checks and skipped 11 database integration cases. Those integration tests require an explicitly configured local replica set; no Atlas connection was made. Browser layout and trailer checks remain manual. See [docs/TESTING.md](docs/TESTING.md) and the [Milestone C implementation report](docs/IMPLEMENTATION_REPORT.md).
+The Milestone E offline run of `npm test` passed 23 checks and skipped the 11 opt-in database cases. Separately, `npm run test:integration` ran all 11 cases against an isolated local MongoDB replica set: 11 passed, 0 failed, 0 skipped. Default and expanded seed modes were verified on separate development databases. No Atlas connection or Compass GUI exercise was performed; browser layout and trailer playback remain manual. See [docs/TESTING.md](docs/TESTING.md), [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md), and the [Milestone E implementation report](docs/IMPLEMENTATION_REPORT.md).
 
 ## Security and content policy
 

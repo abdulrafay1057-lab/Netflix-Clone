@@ -2,15 +2,53 @@
 
 ## Unit and mounted-route checks
 
-Run `npm test`. On the Milestone C run, Node's built-in runner reported **34 tests: 23 passed, 0 failed, 11 skipped**. The 11 database cases were skipped because no dedicated replica-set test database was configured. The other checks use no database and cover Mongoose schema rules, release-year boundaries, password hashing and field selection, safe title/genre search filter construction and regex escaping, development seed safeguards and sample counts, registration role forcing, invalid credentials, CSRF, watchlist response mapping, actual mounted POST/PUT admin API validation versus the EJS form response, malformed/oversized JSON, safe unexpected errors, empty movie/TV catalogue states, guest/standard-user access denial, and client-side safe DOM behavior.
+The final Milestone E offline run of `npm test` reports **34 tests: 23 passed, 0 failed, 11 skipped**. Those 11 cases are explicitly gated database tests and are counted separately from the executed DB run below. The other checks use no database and cover schemas, validation, search filter construction/escaping, seed guards and sample relationships, authentication handlers, CSRF, watchlist response mapping, mounted admin API validation, malformed/oversized JSON, safe errors, catalogue empty states, access denial, and client-side behavior.
 
 The passing set includes unit, mocked-handler and local HTTP tests. It does not prove MongoDB transaction behavior.
 
 ## Opt-in database integration suite
 
-`npm run test:integration` reports each database case as skipped unless `SCREEN_SHELF_RUN_DB_TESTS=1` is explicitly set. The suite accepts only a local MongoDB replica set at `SCREEN_SHELF_TEST_MONGODB_URI` with database path exactly `screen_shelf_test`, plus matching `SCREEN_SHELF_TEST_DATABASE=screen_shelf_test`. It rejects `mongodb+srv` URIs. It never drops a database and cleans only records created with unique per-run fixture names. Use a disposable local replica set. Do not set these values to an Atlas or course-submission URI.
+The suite accepts only a local MongoDB replica set at `SCREEN_SHELF_TEST_MONGODB_URI` with database path exactly `screen_shelf_test`, plus matching `SCREEN_SHELF_TEST_DATABASE=screen_shelf_test`; `SCREEN_SHELF_RUN_DB_TESTS=1` is required to run it. It rejects Atlas URIs and non-loopback hosts, never drops a database, and cleans only per-run fixture records and a randomly named, test-owned session collection. MongoStore uses a real MongoDB-backed collection during HTTP login/logout checks.
 
-The gated scenarios exercise registration and duplicate email handling, forced user role, login/session regeneration/persistence/logout, guest/user/admin access, catalogue CRUD, API validation and malformed IDs, watchlist insertion/removal/ownership, concurrent duplicate saves, atomic delete/cleanup, transaction rollback, save/delete concurrency, and course-seed selection. These scenarios are currently unexecuted because no dedicated local test database was configured. The course seed itself was not run.
+On 2026-12-07, all **11/11 database tests passed, 0 failed, 0 skipped** against MongoDB 9.0.8, single-node PRIMARY replica set `screenShelfTestRs` on `127.0.0.1:27019`. Coverage includes registration normalization/hash/duplicate rejection and forced role; failed/successful login, MongoDB session persistence, regeneration and logout invalidation; guest/user/admin page and direct-API authorization plus CSRF; movie/TV CRUD and persisted records; title/search filters, case handling, limits and invalid query shapes; ownership-scoped watchlists; 120 overlapping duplicate saves; admin deletion with two users' links; a cleanup failure injected after staged deletion writes and transaction rollback; and 10 reversed-order save/delete races. Test teardown left `screen_shelf_test` with zero users, titles or watchlist records. `npm run seed` and `npm run seed:expanded` were separately run twice in their own development databases; counts and safety are in `DATABASE_DESIGN.md`.
+
+### Reproduce on Windows PowerShell
+
+Start a separate mongod only if the dedicated test instance is not already running. Check the port first; if occupied, identify the listener and its configured data path before proceeding. Do not stop or reuse another service:
+
+```powershell
+Get-NetTCPConnection -LocalPort 27019 -State Listen -ErrorAction SilentlyContinue
+```
+
+Use the installed MongoDB binary, a new test-only data directory, and loopback binding; never point its data path at another service:
+
+```powershell
+$root = Join-Path $env:LOCALAPPDATA 'ScreenShelf-Mongo-Test'
+$data = Join-Path $root 'data'
+$logs = Join-Path $root 'logs'
+New-Item -ItemType Directory -Path $data,$logs -Force | Out-Null
+Start-Process -FilePath 'C:\Program Files\MongoDB\Server\9.0\bin\mongod.exe' `
+  -ArgumentList @('--replSet','screenShelfTestRs','--port','27019','--bind_ip','127.0.0.1',"--dbpath=$data","--logpath=$(Join-Path $logs 'mongod.log')",'--logappend') `
+  -WindowStyle Hidden
+```
+
+Initialize a fresh instance once through the existing MongoDB Node driver (the installed machine had no `mongosh`):
+
+```powershell
+node -e "const {MongoClient}=require('mongodb');(async()=>{const c=new MongoClient('mongodb://127.0.0.1:27019/admin?directConnection=true');await c.connect();await c.db('admin').command({replSetInitiate:{_id:'screenShelfTestRs',members:[{_id:0,host:'127.0.0.1:27019'}]}});await c.close()})().catch(e=>{console.error(e.message);process.exit(1)})"
+```
+
+Wait for `hello.isWritablePrimary` to become true before running the suite. On an already initialized replica set, skip the initiation command. To restart the dedicated process, first verify that its mongod command line contains both `--port 27019` and `%LOCALAPPDATA%\ScreenShelf-Mongo-Test`; stop only that verified process, leave the test data directory intact, then follow the start/PRIMARY steps above. Never stop the MongoDB services on 27017 or 27018. Then run:
+
+```powershell
+$env:SCREEN_SHELF_RUN_DB_TESTS = '1'
+$env:SCREEN_SHELF_TEST_MONGODB_URI = 'mongodb://127.0.0.1:27019/screen_shelf_test?replicaSet=screenShelfTestRs'
+$env:SCREEN_SHELF_TEST_DATABASE = 'screen_shelf_test'
+try { npm run test:integration }
+finally { Remove-Item Env:SCREEN_SHELF_RUN_DB_TESTS,Env:SCREEN_SHELF_TEST_MONGODB_URI,Env:SCREEN_SHELF_TEST_DATABASE -ErrorAction SilentlyContinue }
+```
+
+This course baseline's integration guard requires `screen_shelf_test`, so it overrides the suggested longer DB name. The suite independently checks that exact DB name and loopback URI. Keep the server stopped through your own service manager when done only if you started this dedicated test process; leave unrelated MongoDB services alone. The retained data directory is disposable test data, but the suite itself never drops the database.
 
 ## Build and static checks
 
@@ -33,4 +71,4 @@ The in-app browser could not reach a database-free local preview on `127.0.0.1:4
 5. Save a title twice, remove it twice, and try to remove another user's link; confirm the documented statuses and ownership.
 6. Test registration, login/session persistence/logout, CSRF failure, guest and standard-user admin denial, and administrator CRUD.
 
-No browser, Atlas, Compass, public deployment, or live transaction result is claimed.
+CSS build succeeded (the bundled Browserslist database emitted an outdated-data notice). Node syntax, EJS compilation, poster reference, and Compass sample checks are recorded in the Milestone E report. No browser, Atlas, Compass GUI, embedded playback, or public deployment was verified here. Local transactions do not complete the instructor's Atlas/Compass submission tasks.
