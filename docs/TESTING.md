@@ -107,8 +107,8 @@ Responsive layout was measured at 375, 768, 1024 and 1440 px for catalogue and r
 - [x] Regular user registration, login, and profile.
 - [x] My List add/remove, duplicate prevention, refresh/re-login persistence, and logout/session protection.
 - [x] Trailer dialog close by Escape, backdrop, and close button; student confirmed audio/video stopped on close. No playback re-test was performed.
-- [ ] Remove the proposed QA user and its Extraction 2 watchlist relationship only after user approval; then confirm the expected remaining counts.
-- [x] Preserve the ten original titles, five course users, five course watchlists, and administrator; the read-only Atlas inspection found these records intact before QA cleanup.
+- [x] Remove the approved QA user and its Extraction 2 watchlist relationship transactionally; subsequent H.3 read-only verification found no changed course data.
+- [x] Preserve the ten original titles, five course users, five course watchlists, and administrator. H.3 counts are 10 titles, 6 total accounts (5 course users plus administrator), and 5 valid watchlist relationships.
 
 ### Milestone G.1 — trailer playback correction
 
@@ -133,3 +133,11 @@ Before G.3 documentation edits, `.env` remained ignored and untracked, the workt
 - [ ] Select a Node.js host; configure production `MONGODB_URI`, a separate strong `SESSION_SECRET`, `NODE_ENV=production`, port, and trusted-proxy settings as the host requires.
 - [ ] Configure Atlas network access for the hosting service without `0.0.0.0/0` unless specifically required and approved by course policy.
 - [ ] Deploy with HTTPS and run the public-URL smoke checks in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+### Milestone I.1 — university submission readiness (2026-12-08)
+
+- The student chose a local demonstration at `http://localhost:3000` using Atlas; public hosting is intentionally skipped. The instructor explicitly asks for a public URL, so this course requirement remains incomplete unless waived.
+- H.3 read-only Atlas checks confirmed the replacement account, `admin` authentication database, `readWrite` scope on `netflix_clone_db`, all required unique indexes, transaction-eligible topology and counts of 10 titles, 6 accounts, and 5 valid watchlist relationships. No transaction was executed.
+- The student reports completing Compass insertion/query exercises and final browser acceptance. The original instructor images were inspected during I.1. No Compass screenshots were found in the repository or empty `submission-evidence/database` folder.
+- Administrator catalogue create/edit/delete remains unconfirmed; do not mark the manual flow as passed. The exact requirement/evidence matrix is in [COURSE_REQUIREMENTS.md](COURSE_REQUIREMENTS.md).
+- No tests or browser checks were repeated for I.1.

@@ -219,3 +219,10 @@ The focused database guard run passed all 3 selected tests, including the local-
 - The available documentation does not explicitly confirm administrator catalogue create/edit/delete. It remains unverified. The G.3 acceptance details, completed QA cleanup, and deployment prerequisites are in `docs/TESTING.md` and `docs/DEPLOYMENT.md`.
 - Git was clean before documentation edits; `.env` was ignored and untracked. No credential or screenshot was added. No seed, unrelated database write, deployment, or push occurred; the only database writes were the two approved deletes inside the documented transaction.
 - Development acceptance is complete by student report, subject to the unverified admin CRUD check. Public deployment remains pending a host, production secrets/configuration, host-specific Atlas access, rights review for the assets, authorized repository push, HTTPS deployment, and public smoke checks.
+
+## Milestone I.1 — university submission readiness (2026-12-08)
+
+- The student selected a local final demonstration at `http://localhost:3000` with MongoDB Atlas and intentionally skipped public deployment. The instructor's shipping row explicitly requests a public URL; that course requirement is therefore incomplete unless the instructor waives it.
+- The original two instructor requirement images were inspected. The compliance matrix and evidence inventory are in `COURSE_REQUIREMENTS.md`. The repository's `submission-evidence/database` folder is empty; no Compass screenshots were present in the repository image inventory.
+- The student reports completing Compass document insertion/query exercises and final browser acceptance. H.3 separately verified 10 Atlas titles, 6 accounts, 5 valid watchlist relationships, the current restricted Atlas identity/indexes, and transaction-topology capability without running a transaction.
+- Manual administrator catalogue create/edit/delete remains unconfirmed. No regression, browser, or Atlas checks were repeated during I.1; only documentation was updated.

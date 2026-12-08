@@ -2,6 +2,8 @@
 
 Deployment has not been performed. Development uses the separate Netflix Clone Atlas environment. The student reports completing the Compass exercises and local browser acceptance, including administrator login/dashboard and all ten trailer playback checks. See [TESTING.md](TESTING.md) for verified and user-reported details.
 
+**Final demonstration decision:** keep the application local at `http://localhost:3000` using Atlas; do not configure a hosting platform. The instructor's shipping requirement asks for a public URL, so that course submission item remains incomplete unless the instructor waives it. Admin catalogue CRUD demonstration and Compass screenshot evidence are also still unconfirmed/missing as detailed in [COURSE_REQUIREMENTS.md](COURSE_REQUIREMENTS.md).
+
 ### Milestone H.3 — Atlas account replacement
 
 On 2026-12-08, the read-only preflight authenticated the current `netflix_db_user` identity against authentication database `admin`, connected to `netflix_clone_db` on the guarded Netflix Clone hostname, and confirmed exactly `readWrite` on `netflix_clone_db`. Required unique indexes were present on users, titles, and watchlists. The topology reported replica-set, logical-session, and writable-primary support, so it is transaction-eligible; no transaction was run. Separate read-only counts confirmed 10 titles (5 movies, 5 TV shows), 6 accounts (including 1 administrator), and 5 watchlist records whose user and title references all resolve. The preflight and count check performed no writes. The retired database user is no longer used. This confirms topology capability, not transaction execution.

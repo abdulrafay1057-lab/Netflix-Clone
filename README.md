@@ -102,7 +102,7 @@ Schema, fields, constraints, relationships, and local MongoDB results are in [do
 npm test
 ```
 
-Milestone E's offline run of `npm test` passed 23 checks and skipped the 11 opt-in database cases; separately, all 11 integration cases passed against the isolated local replica set. Default and expanded seed modes were verified locally. Milestone F.4 verified the separate Netflix Clone Atlas connection and targeted Atlas-backed HTTP routes. The user reports completing the Compass data/query exercise; browser acceptance is recorded in [docs/TESTING.md](docs/TESTING.md). Public deployment remains pending. See [docs/COMPASS_GUIDE.md](docs/COMPASS_GUIDE.md) for the user-reported Compass results.
+Milestone E's offline run of `npm test` passed 23 checks and skipped the 11 opt-in database cases; separately, all 11 integration cases passed against the isolated local replica set. Default and expanded seed modes were verified locally. Later milestones verified the separate Netflix Clone Atlas connection and recorded final local browser acceptance. The user reports completing the Compass data/query exercise; H.3 rechecked the current database user and data counts read-only. The intended final demonstration is `http://localhost:3000` with Atlas. Public deployment is intentionally skipped, although the instructor explicitly requests a public URL; see [docs/COURSE_REQUIREMENTS.md](docs/COURSE_REQUIREMENTS.md) for the incomplete item and screenshot evidence gap.
 
 ## Security and content policy
 
@@ -110,4 +110,4 @@ Passwords are bcrypt hashes. Sessions are stored in MongoDB; cookies are HttpOnl
 
 ## Course and viva
 
-See [docs/COURSE_REQUIREMENTS.md](docs/COURSE_REQUIREMENTS.md) for the instructor-photo traceability table and honest external verification statuses. [docs/VIVA_GUIDE.md](docs/VIVA_GUIDE.md) explains request lifecycles using this code. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) lists the remaining Atlas, GitHub, and hosting steps.
+See [docs/COURSE_REQUIREMENTS.md](docs/COURSE_REQUIREMENTS.md) for the instructor-photo traceability table, evidence boundaries, and local-only demonstration decision. [docs/VIVA_GUIDE.md](docs/VIVA_GUIDE.md) explains request lifecycles using this code. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) records the local demonstration and lists public-hosting requirements if the decision changes.

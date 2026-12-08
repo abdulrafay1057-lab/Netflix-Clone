@@ -3,7 +3,7 @@
 ## Current status as of 2026-12-08
 
 - The user identifies the Atlas project as **Netflix Clone**. Milestone F.4 verified the exact host `netflix-clone-cluster.6aqw5kt.mongodb.net`, database `netflix_clone_db`, the then-current database user and its `readWrite` scope. In Milestone H.3 the old user was retired and replaced by `netflix_db_user`; the read-only preflight verified the new authenticated identity on `admin` with exactly `readWrite` on `netflix_clone_db`, all required indexes, and transaction-eligible replica-set metadata. No transaction was executed.
-- The app was started against Atlas and read-only HTTP checks returned 10 titles (5 movies, 5 TV shows). The user reports manual Compass verification of 10 titles, 5 users, 5 watchlists, and all five watchlist relationships via aggregation. Screenshots and assigned query exercises have not been reviewed or claimed.
+- Read-only Atlas verification confirmed 10 titles (5 movies, 5 TV shows), 6 accounts (including 1 administrator), and 5 valid watchlist relationships. The student reports manually completing Compass document insertion and query exercises. No Compass screenshots are present in the project evidence folder, so screenshot evidence is still missing.
 - Compass was not detected at checked executable paths, running-process list, or Windows uninstall registry. The user reports a successful Compass connection; install status is not independently confirmed on this Windows environment.
 - `.env` is Git-ignored and contains the private Atlas URI and a separate session secret. Never send the URI, password, or session secret in chat or screenshots.
 - The instructor photos require a server-rendered Express/EJS MVC app and a MongoDB Atlas/Compass exercise: collection design, fields/rules/references, 5–10 realistic documents per collection, query work, and screenshots. The selected course data is 10 titles, 5 users, 5 watchlists.
@@ -75,9 +75,9 @@ For the instructor's *manual document entry* requirement, insert each document s
 1. In `titles`, choose **Add Data → Insert Document → JSON**. Copy one object at a time from `titles.sample.json`, including the `$oid` and `$date` values, click **Insert**, and repeat until all 10 are inserted.
 2. Create `users` and repeat with the five objects in `users.sample.json`.
 3. Create `watchlists` and insert its five objects from `watchlists.sample.json` only after the referenced users and titles exist.
-4. Refresh Compass and check counts: titles 10 (five `movie`, five `tv`), users 5, watchlists 5. Filters for linked IDs should find exactly one matching user and title for each watchlist. Compass JSON insert supports Extended JSON BSON wrappers such as `$oid` and `$date`. If the instructor permits bulk import, Compass **Add Data → Import JSON or CSV File** also accepts JSON arrays; confirm with the instructor whether bulk import satisfies the manual-entry requirement before using it. [Compass Insert Documents](https://www.mongodb.com/docs/compass/documents/insert/), [Compass JSON import](https://www.mongodb.com/docs/compass/import-export/).
+4. Refresh Compass and check counts: titles 10 (five `movie`, five `tv`), users 5 in the original course set (6 including the administrator), watchlists 5. Filters for linked IDs should find exactly one matching user and title for each watchlist. Compass JSON insert supports Extended JSON BSON wrappers such as `$oid` and `$date`. If the instructor permits bulk import, Compass **Add Data → Import JSON or CSV File** also accepts JSON arrays; confirm with the instructor whether bulk import satisfies the manual-entry requirement before using it. [Compass Insert Documents](https://www.mongodb.com/docs/compass/documents/insert/), [Compass JSON import](https://www.mongodb.com/docs/compass/import-export/).
 
-**Do not run `npm run seed` against this Atlas course database before the Compass exercise.** The existing seed requires a database name containing `dev`; it is intended for the separate local development databases, not `netflix_clone_db`. No sample data has been inserted into Atlas.
+**Do not run `npm run seed` against this Atlas course database.** The existing seed requires a database name containing `dev`; it is intended for the separate local development databases, not `netflix_clone_db`. The student reports the manual Compass data insertion and query exercise are complete; current read-only Atlas counts are recorded above. Do not repeat the import or queries for this submission review.
 
 ### Create and verify indexes before the application writes
 
@@ -93,11 +93,11 @@ In each collection's **Indexes** tab, check for existing indexes first. Create o
 
 The first three are required uniqueness constraints. The last two match `models/Title.js`. The sample values have unique emails, slugs, and user/title pairs, so the unique indexes should build. If an index build reports duplicates, stop and inspect the offending records; do not delete records to force it. Compass documents index creation in [Manage Indexes](https://www.mongodb.com/docs/compass/indexes/).
 
-The `sessions` collection is created by `connect-mongo` after authentication; it is not one of the three initial course data collections. The five sample hashes are not credentials. After taking the initial 10/5/5 screenshots, you can register a new demonstration account through the app (sixth user, still within the assignment's 5–10 range) or create an administrator with `npm run admin:create`. Use a new email not matching any sample user; the script updates/promotes an existing matching email and resets its password. Never make a sample account admin or use demo credentials on a public deployment.
+The `sessions` collection is created by `connect-mongo` after authentication; it is not one of the three initial course data collections. The five sample hashes are not credentials. The current six-account total is the five course accounts plus the administrator. The administrator has already been created. If provisioning is ever repeated, use an unused email: `scripts/createAdmin.js` rejects an existing email and will not promote or overwrite it. Never make a sample account admin or use demo credentials on a public deployment.
 
 ## 5. Run the Compass query exercise
 
-The complete query table, filters, sort/projection documents, expected sample results, and equivalent Mongoose calls are in [DATABASE_QUERIES.md](DATABASE_QUERIES.md). They are expected results from the prepared sample dataset, not Atlas results until you run them in Compass. Capture the actual result pane for each assigned query.
+The complete query table, filters, sort/projection documents, expected sample results, and equivalent Mongoose calls are in [DATABASE_QUERIES.md](DATABASE_QUERIES.md). The student reports running the Compass query exercises; this review did not repeat them. No query-result screenshots were found in the project evidence folder.
 
 ## 6. Temporary CRUD exercise
 
@@ -120,11 +120,11 @@ Then in a second PowerShell window make read-only HTTP requests:
 (Invoke-RestMethod 'http://localhost:3000/api/titles?type=tv').data.Count
 ```
 
-Expected counts are 10, 5 and 5. Choose an actual Compass `_id` and check `/api/titles/<id>` and `/titles/<id>`; request a poster path such as `/images/extraction_2.jpg`; check `/api/titles/search?q=Action`. These are instructions, not observations—the app has not connected to Atlas. Do not report visual responsiveness or embedded playback without the separate Milestone G browser checks.
+Expected catalogue counts are 10 titles, 5 movies and 5 TV shows. The H.3 read-only inspection also confirmed 6 accounts and 5 valid watchlist relationships. Milestone F.4 previously verified Atlas-backed page/API responses; current credential and collection verification is in [DEPLOYMENT.md](DEPLOYMENT.md). Do not report visual responsiveness or embedded playback without the separate Milestone G browser evidence.
 
 ### Administrator provisioning
 
-The `admin:create` script reads `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` from the environment plus `MONGODB_URI` from `.env`; password length must be at least 16 characters. Capture the initial five-user evidence first. Use an unused email and a private password; don't reuse one of the five sample addresses because the script promotes and resets any existing matching account.
+The `admin:create` script reads `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` from the environment plus `MONGODB_URI` from `.env`; password length must be at least 16 characters. The administrator already exists. If you provision a separate administrator in a future disposable environment, use an unused email; the script rejects existing email addresses.
 
 ```powershell
 $env:ADMIN_NAME = 'Netflix Clone Administrator'
@@ -136,15 +136,15 @@ Remove-Item Env:ADMIN_NAME,Env:ADMIN_EMAIL,Env:ADMIN_PASSWORD -ErrorAction Silen
 Remove-Variable secure -ErrorAction SilentlyContinue
 ```
 
-The script's actual success message will indicate whether an account was created or an existing account was changed. Use a new email so only a new sixth user is added. Don't run it until you have confirmed the email is unused and authorized the Atlas connection. Do not capture or share the password prompt, shell output containing env values, or a user document's `passwordHash`.
+The script succeeds only when it creates a new account. Do not run it against the submission Atlas database for this review. Never capture or share the password prompt, shell output containing environment values, or a user document's `passwordHash`.
 
 ## 8. Screenshot checklist
 
-Capture real screenshots yourself after the corresponding task succeeds. Use a window crop that excludes browser address bars and system notifications; never show the URI, password, session cookie, or hash.
+The instructor explicitly requires screenshots of data in Compass but gives no exact screenshot count or prescribed query screenshot list. The items below are suggested views to demonstrate the work, not additional instructor requirements. No screenshot files were found in `submission-evidence/database`. If preparing separate evidence, capture genuine Compass screenshots and exclude connection URIs, passwords, session cookies, and password hashes.
 
 1. Atlas project and Free cluster overview, with no credentials visible.
 2. Connected Compass sidebar and the `netflix_clone_db` database.
-3. Collections list and counts: titles 10, users 5, watchlists 5.
+3. Collections list and current counts: titles 10, users 6, watchlists 5.
 4. Titles list filtered to `type: "movie"` (5 results).
 5. Titles list filtered to `type: "tv"` (5 results).
 6. Genre filter `genres: "Action"` (4 results).
@@ -155,7 +155,7 @@ Capture real screenshots yourself after the corresponding task succeeds. Use a w
 11. Temporary CRUD insert, updated field, and deleted result, if CRUD screenshots are assigned; then show title count restored to 10.
 12. Application homepage/API response backed by hosted titles.
 
-Take user collection screenshots only with a projection such as `{ name: 1, email: 1, role: 1, _id: 0 }`; this excludes `passwordHash`. No screenshots were reviewed or verified in Milestone F.4.
+Take user collection screenshots only with a projection such as `{ name: 1, email: 1, role: 1, _id: 0 }`; this excludes `passwordHash`. Screenshots were not available to inspect in this submission review.
 
 ## 9. Common connection errors
 
