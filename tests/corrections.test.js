@@ -8,6 +8,7 @@ const {errorHandler}=require('../middleware/errorMiddleware');
 const {buildTitleSearchFilter}=require('../utils/titleSearch');
 const {validateSeedTarget,courseTitles,titles}=require('../scripts/seed');
 const {connectDatabase,validateDatabaseTarget}=require('../config/db');
+const {createAdmin}=require('../scripts/createAdmin');
 
 test('title search safely combines text, genre, and allowlisted type filters',()=>{
  const filter=buildTitleSearchFilter({q:'  sci.*  ',genre:'Science Fiction',type:'movie'});
@@ -55,6 +56,20 @@ test('database connection rejects an unintended remote target before connecting'
   await assert.rejects(connectDatabase('mongodb+srv://user:pass@netflix-clone-cluster.6aqw5kt.mongodb.net/screen_shelf_course'),/Refusing Atlas database/);
   assert.equal(called,false);
  } finally { mongoose.connect=original; }
+});
+
+test('administrator provisioning rejects an existing email without modifying that account',async()=>{
+ const existing={name:'Course Reader One',role:'user',passwordHash:'keep-this-hash'};
+ let saved=false,created=false;
+ existing.save=async()=>{saved=true;};
+ await assert.rejects(createAdmin({
+  env:{ADMIN_NAME:'New Administrator',ADMIN_EMAIL:'course-reader-01@example.edu',ADMIN_PASSWORD:'NotARealPassword12345'},
+  connect:async()=>{},
+  userModel:{findOne:async()=>existing,create:async()=>{created=true;}}
+ }),/already registered/);
+ assert.deepEqual({name:existing.name,role:existing.role,passwordHash:existing.passwordHash},{name:'Course Reader One',role:'user',passwordHash:'keep-this-hash'});
+ assert.equal(saved,false);
+ assert.equal(created,false);
 });
 
 test('Compass samples contain balanced titles, users, and linked entries',()=>{

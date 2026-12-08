@@ -62,7 +62,9 @@ Additional checks in the Milestone C run: Node syntax check on every project Jav
 
 ## Manual browser checklist
 
-In the earlier 2026-12-07 browser attempt, the in-app browser could not reach a database-free local preview on `127.0.0.1:4173` (connection timed out); that attempt did not access Atlas. Once the preview can be opened in a browser, check:
+Milestone G browser checks ran on the Atlas-backed app at `http://localhost:3000`; targeted outcomes and remaining checks are recorded below.
+
+The earlier 2026-12-07 browser attempt could not reach a database-free local preview on `127.0.0.1:4173` (connection timed out); that attempt did not access Atlas. This historical checklist is retained for follow-up checks that Milestone G could not complete:
 
 1. At 375, 768, 1024, and 1440 px: home, movies, TV, details, login/register and admin form layout; keyboard focus visibility and navigation.
 2. Search `Stranger`, `Action`, and `Comedy`; combine genre/type; submit whitespace; type quickly to check debounce and stale-response cancellation.
@@ -71,7 +73,7 @@ In the earlier 2026-12-07 browser attempt, the in-app browser could not reach a 
 5. Save a title twice, remove it twice, and try to remove another user's link; confirm the documented statuses and ownership.
 6. Test registration, login/session persistence/logout, CSRF failure, guest and standard-user admin denial, and administrator CRUD.
 
-CSS build succeeded (the bundled Browserslist database emitted an outdated-data notice). Node syntax, EJS compilation, poster reference, and Compass sample checks are recorded in the Milestone E report. That earlier run did not verify a browser, Atlas, Compass GUI, embedded playback, or public deployment. Local transactions do not complete the instructor's Atlas/Compass submission tasks.
+CSS build succeeded (the bundled Browserslist database emitted an outdated-data notice). Node syntax, EJS compilation, poster reference, and Compass sample checks are recorded in the Milestone E report. Local transactions do not complete the instructor's Atlas/Compass submission tasks.
 
 ## Atlas connectivity preflight (read-only)
 
@@ -84,3 +86,11 @@ The read-only preflight connected to the exact guarded host and reported `connec
 The app started with the existing `npm start` script at `http://localhost:3000`. Read-only HTTP smoke checks returned: title API 200 with 10 records, movie API 200 with 5, TV API 200 with 5, search API 200 with a match, live-title details 200 with matching title content; homepage, movies, TV shows, login, registration 200; CSS, JavaScript, and a poster asset 200. Unauthenticated `/my-list` redirected to login (302), and `/api/watchlist` returned 401. The API controller uses Mongoose `Title.find()` and the details page loads by the live API title ID, confirming the response came from the configured Atlas catalogue rather than a mock. No create/update/delete endpoint was called.
 
 Manual Compass results (reported by the user): 10 titles, 5 users, 5 watchlists, with all five watchlist references checked through aggregation. The preflight independently confirmed collection names and indexes, while the HTTP API independently confirmed title counts. Compass screenshots and the assigned query exercise were not reviewed or claimed. Compass executable/process/registry checks did not detect an installation on this Windows environment; the AppX package query was denied by Windows access controls. No remote integration suite or browser acceptance test was run.
+
+### Milestone G — browser acceptance (2026-12-08)
+
+Browser checks reached the running localhost app and Atlas-backed records. The homepage displayed featured content, catalogue rows, navigation and footer. Movies and TV catalogues and a live title detail rendered. Search matched a title; Action genre filtering and newest-first sorting returned expected live movie rows; a no-match query displayed the empty state. Login and registration pages rendered. An authorized synthetic standard user was registered, signed in, viewed its empty profile and My List, signed out, and then removed with a narrowly matched cleanup. The five original course users were not modified. Guest profile/My List and admin routes redirected to login; malformed title detail showed the not-found state. No administrator dashboard or catalogue CRUD was exercised because no administrator account was provisioned. Transient Atlas DNS resolution briefly caused a request failure; a retry resolved and the browser loaded the live catalogue.
+
+Responsive layout was measured at 375, 768, 1024 and 1440 px for catalogue and registration form; document widths fit each viewport with no horizontal overflow. Poster cards retained portrait sizing, mobile navigation expanded/collapsed by keyboard with `aria-expanded`, and the registration form stayed within the viewport. Keyboard-activated trailer dialog open/close restored focus to its opener. Closing Atlas cleared its iframe source to `about:blank`. All ten live title trailer links opened a dialog and provided their configured YouTube fallback. Atlas exposed the official Netflix video title and player controls in the embed; playback progress was not confirmed. For the other nine titles the browser showed a player frame but not playback controls/title, so playback remains unconfirmed. Publisher/season metadata is listed in [ASSET_SOURCES.md](ASSET_SOURCES.md). No confirmed visual defect required a UI source change. Admin table layout, empty catalogue state, Escape/backdrop close, and playback for the other nine remain manual checks.
+
+`tests/corrections.test.js` has a focused regression test that existing-email rejection in `scripts/createAdmin.js` neither saves nor changes an existing account. It passed via `node --test --test-name-pattern="administrator provisioning rejects an existing email" tests/corrections.test.js`; `node --check scripts/createAdmin.js` also passed. No database integration suite, seed, or styling rebuild was run.

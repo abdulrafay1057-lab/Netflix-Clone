@@ -94,11 +94,11 @@ Schema, fields, constraints, relationships, and local MongoDB results are in [do
 npm test
 ```
 
-Milestone E's offline run of `npm test` passed 23 checks and skipped the 11 opt-in database cases; separately, all 11 integration cases passed against the isolated local replica set. Default and expanded seed modes were verified locally. Milestone F.4 verified the separate Netflix Clone Atlas connection and targeted Atlas-backed HTTP routes; Compass screenshots/query exercise, browser acceptance, and public deployment remain pending. See [docs/COMPASS_GUIDE.md](docs/COMPASS_GUIDE.md) and [docs/TESTING.md](docs/TESTING.md) for details.
+Milestone E's offline run of `npm test` passed 23 checks and skipped the 11 opt-in database cases; separately, all 11 integration cases passed against the isolated local replica set. Default and expanded seed modes were verified locally. Milestone F.4 verified the separate Netflix Clone Atlas connection and targeted Atlas-backed HTTP routes. The user reports completing the Compass data/query exercise; browser acceptance is recorded in [docs/TESTING.md](docs/TESTING.md). Public deployment remains pending. See [docs/COMPASS_GUIDE.md](docs/COMPASS_GUIDE.md) for the user-reported Compass results.
 
 ## Security and content policy
 
-Passwords are bcrypt hashes. Sessions are stored in MongoDB; cookies are HttpOnly, SameSite=Lax and Secure in production. CSRF tokens protect writes, login/registration are rate-limited, database filters are built from allowed fields, EJS escapes values, and browser results use DOM `textContent`. Admin permissions are checked on the server. Login and registration limits are process-local and intended for a single-instance course app. Only HTTPS YouTube references can be stored, and only verified official references are shown as trailers; embed playback has not been tested.
+Passwords are bcrypt hashes. Sessions are stored in MongoDB; cookies are HttpOnly, SameSite=Lax and Secure in production. CSRF tokens protect writes, login/registration are rate-limited, database filters are built from allowed fields, EJS escapes values, and browser results use DOM `textContent`. Admin permissions are checked on the server. Login and registration limits are process-local and intended for a single-instance course app. Only HTTPS YouTube references can be stored, and only verified official references are shown as trailers; Milestone G playback observations are recorded in [docs/ASSET_SOURCES.md](docs/ASSET_SOURCES.md).
 
 ## Course and viva
 
