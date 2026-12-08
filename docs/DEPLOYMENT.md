@@ -2,13 +2,13 @@
 
 Deployment has not been performed. Development uses the separate Netflix Clone Atlas environment. The student reports completing the Compass exercises and local browser acceptance, including administrator login/dashboard and all ten trailer playback checks. See [TESTING.md](TESTING.md) for verified and user-reported details.
 
-**Final demonstration decision:** keep the application local at `http://localhost:3000` using Atlas; do not configure a hosting platform. The instructor's shipping requirement asks for a public URL, so that course submission item remains incomplete unless the instructor waives it. Admin catalogue CRUD demonstration and Compass screenshot evidence are also still unconfirmed/missing as detailed in [COURSE_REQUIREMENTS.md](COURSE_REQUIREMENTS.md).
+**Final demonstration decision:** keep the application local at `http://localhost:3000` using Atlas; do not configure a hosting platform. The instructor's shipping requirement asks for a public URL, so that course submission item remains incomplete unless the instructor waives it. Compass screenshot evidence is still missing as detailed in [COURSE_REQUIREMENTS.md](COURSE_REQUIREMENTS.md).
 
 ### Milestone H.3 — Atlas account replacement
 
 On 2026-12-08, the read-only preflight authenticated the current `netflix_db_user` identity against authentication database `admin`, connected to `netflix_clone_db` on the guarded Netflix Clone hostname, and confirmed exactly `readWrite` on `netflix_clone_db`. Required unique indexes were present on users, titles, and watchlists. The topology reported replica-set, logical-session, and writable-primary support, so it is transaction-eligible; no transaction was run. Separate read-only counts confirmed 10 titles (5 movies, 5 TV shows), 6 accounts (including 1 administrator), and 5 watchlist records whose user and title references all resolve. The preflight and count check performed no writes. The retired database user is no longer used. This confirms topology capability, not transaction execution.
 
-The current environment's startup check found an existing `node server.js` process listening on port 3000. Both `npm start` attempts connected to Atlas successfully using the updated local environment before the HTTP listener returned `EADDRINUSE`; no duplicate server was started. The existing process was not restarted or attributed to this project, so confirm its owner and perform a controlled restart before treating the port-3000 app instance as verified.
+After credential replacement, the student restarted the application successfully and confirmed that the server reported it listening at `http://localhost:3000`. This supersedes the earlier H.3 listener conflict; no restart or functional test was repeated during Milestone I.1.
 
 ## Production readiness requirements
 
@@ -39,7 +39,7 @@ The previous Atlas database user was retired and replaced by `netflix_db_user` i
 3. Restart/redeploy the application so it reads the new value. Changing the session secret invalidates existing signed sessions, so users will need to sign in again. Update the local ignored `.env` only if local development should use the new secret.
 4. Remove the previously exposed value from provider settings and any locations where it was disclosed, if applicable. Never commit `.env` or a secret-bearing deployment file.
 
-Before public deployment, administrator catalogue CRUD is still not explicitly verified. The authorized QA user/watchlist cleanup is complete; the administrator and course data remain intact.
+Administrator catalogue CRUD was later confirmed manually using a temporary title, which was deleted after verification. The authorized QA user/watchlist cleanup is complete; the administrator and course data remain intact.
 
 ## Prepare the database
 

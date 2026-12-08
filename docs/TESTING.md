@@ -103,7 +103,7 @@ Responsive layout was measured at 375, 768, 1024 and 1440 px for catalogue and r
 
 - [x] Administrator creation, login, and dashboard access; student-reported dashboard counts were 5 movies, 5 TV shows, and 6 accounts before user testing.
 - [x] Administrator-only route protection, per student-reported regular-user acceptance.
-- [ ] Create, edit, and delete a unique temporary catalogue title. CRUD verification is not explicitly recorded.
+- [x] Student manually created, read, updated and deleted a temporary catalogue title; the temporary title was subsequently deleted.
 - [x] Regular user registration, login, and profile.
 - [x] My List add/remove, duplicate prevention, refresh/re-login persistence, and logout/session protection.
 - [x] Trailer dialog close by Escape, backdrop, and close button; student confirmed audio/video stopped on close. No playback re-test was performed.
@@ -139,5 +139,5 @@ Before G.3 documentation edits, `.env` remained ignored and untracked, the workt
 - The student chose a local demonstration at `http://localhost:3000` using Atlas; public hosting is intentionally skipped. The instructor explicitly asks for a public URL, so this course requirement remains incomplete unless waived.
 - H.3 read-only Atlas checks confirmed the replacement account, `admin` authentication database, `readWrite` scope on `netflix_clone_db`, all required unique indexes, transaction-eligible topology and counts of 10 titles, 6 accounts, and 5 valid watchlist relationships. No transaction was executed.
 - The student reports completing Compass insertion/query exercises and final browser acceptance. The original instructor images were inspected during I.1. No Compass screenshots were found in the repository or empty `submission-evidence/database` folder.
-- Administrator catalogue create/edit/delete remains unconfirmed; do not mark the manual flow as passed. The exact requirement/evidence matrix is in [COURSE_REQUIREMENTS.md](COURSE_REQUIREMENTS.md).
+- The student confirms administrator catalogue Create, Read, Update and Delete using a temporary title, which was then deleted. The student also confirms a successful application restart after Atlas credential replacement; the server reported listening on `http://localhost:3000`. These checks were not repeated for I.1. The exact requirement/evidence matrix is in [COURSE_REQUIREMENTS.md](COURSE_REQUIREMENTS.md).
 - No tests or browser checks were repeated for I.1.
