@@ -7,7 +7,8 @@
 <div class="modal-backdrop" data-trailer-modal hidden role="dialog" aria-modal="true" aria-label="Official trailer">
   <div class="w-full max-w-5xl">
     <div class="mb-3 flex items-center justify-between"><h2 class="text-lg font-bold" data-trailer-title>Official trailer</h2><button type="button" class="btn-secondary" data-trailer-close aria-label="Close trailer">Close</button></div>
-    <iframe class="trailer-frame" data-trailer-frame title="Official trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="trailer-player" data-trailer-player></div>
+    <p class="trailer-status" data-trailer-status role="status" aria-live="polite">Choose a trailer to play.</p>
     <p class="mt-3 text-sm text-zinc-300">If embedding is unavailable, <a class="underline" data-trailer-fallback target="_blank" rel="noopener noreferrer">open the official trailer page</a>.</p>
   </div>
 </div>

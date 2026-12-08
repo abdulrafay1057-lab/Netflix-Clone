@@ -15,9 +15,9 @@ function createApp(options={}){
   app.disable('x-powered-by');
   if(process.env.TRUST_PROXY==='1') app.set('trust proxy',1);
   app.set('view engine','ejs');app.set('views',path.join(__dirname,'views'));
-  const cspDirectives={defaultSrc:["'self'"],scriptSrc:["'self'"],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'","data:"],frameSrc:["https://www.youtube-nocookie.com"],connectSrc:["'self'"],objectSrc:["'none'"]};
+  const cspDirectives={defaultSrc:["'self'"],scriptSrc:["'self'","https://www.youtube.com"],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'","data:"],frameSrc:["https://www.youtube-nocookie.com"],connectSrc:["'self'"],objectSrc:["'none'"]};
   if(process.env.NODE_ENV==='production') cspDirectives.upgradeInsecureRequests=[];
-  app.use(helmet({contentSecurityPolicy:{directives:cspDirectives}}));
+  app.use(helmet({contentSecurityPolicy:{directives:cspDirectives},referrerPolicy:{policy:'strict-origin-when-cross-origin'}}));
   app.use(express.urlencoded({extended:false,limit:'20kb'}));app.use(express.json({limit:'20kb'}));
   app.use(express.static(path.join(__dirname,'public'),{maxAge:process.env.NODE_ENV==='production'?'1d':0}));
   const sessionStore=options.sessionStore || MongoStore.create({mongoUrl:process.env.MONGODB_URI,collectionName:'sessions',ttl:14*24*60*60});

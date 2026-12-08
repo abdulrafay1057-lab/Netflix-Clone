@@ -30,51 +30,7 @@ document.querySelectorAll('[data-scroll-row]').forEach(button => {
   });
 });
 
-const modal = document.querySelector('[data-trailer-modal]');
-const trailerFrame = modal?.querySelector('[data-trailer-frame]');
-let trailerOpener = null;
-let inertBackground = [];
-const closeTrailer = () => {
-  if (!modal) return;
-  modal.hidden = true;
-  if (trailerFrame) trailerFrame.src = 'about:blank';
-  inertBackground.forEach(([element, wasInert]) => { element.inert = wasInert; });
-  inertBackground = [];
-  const opener = trailerOpener;
-  trailerOpener = null;
-  if (opener?.isConnected) opener.focus();
-};
-document.querySelectorAll('[data-trailer-open]').forEach(button => {
-  button.addEventListener('click', () => {
-    const id = button.dataset.videoId;
-    if (!modal || !trailerFrame) return;
-    const hasVideoId = /^[A-Za-z0-9_-]{11}$/.test(id || '');
-    const url = button.dataset.officialUrl || '';
-    const validUrl = /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(url);
-    if (!hasVideoId && !validUrl) return;
-    trailerOpener = button;
-    inertBackground = [...document.body.children].filter(element => element !== modal).map(element => [element, element.inert]);
-    inertBackground.forEach(([element]) => { element.inert = true; });
-    modal.querySelector('[data-trailer-title]').textContent = `${button.dataset.titleLabel || 'Title'} — official trailer`;
-    trailerFrame.src = hasVideoId ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : 'about:blank';
-    trailerFrame.hidden = !hasVideoId;
-    const fallback = modal.querySelector('[data-trailer-fallback]');
-    fallback.href = validUrl ? url : `https://www.youtube.com/watch?v=${id}`;
-    modal.hidden = false;
-    modal.querySelector('[data-trailer-close]')?.focus();
-  });
-});
-modal?.querySelector('[data-trailer-close]')?.addEventListener('click', closeTrailer);
-modal?.addEventListener('click', event => { if (event.target === modal) closeTrailer(); });
-modal?.addEventListener('keydown', event => {
-  if (event.key !== 'Tab') return;
-  const focusable = [...modal.querySelectorAll('button:not([disabled]), a[href], iframe:not([hidden])')];
-  if (!focusable.length) return;
-  const first = focusable[0], last = focusable[focusable.length - 1];
-  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-});
-document.addEventListener('keydown', event => { if (event.key === 'Escape') closeTrailer(); });
+window.setupTrailerModal?.();
 
 document.querySelectorAll('[data-watchlist-button]').forEach(button => {
   button.addEventListener('click', async () => {
