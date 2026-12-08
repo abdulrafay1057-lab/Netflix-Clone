@@ -2,7 +2,7 @@
 
 Deployment has not been performed. Development uses the separate Netflix Clone Atlas environment. The student reports completing the Compass exercises and local browser acceptance, including administrator login/dashboard and all ten trailer playback checks. See [TESTING.md](TESTING.md) for verified and user-reported details.
 
-**Final demonstration decision:** keep the application local at `http://localhost:3000` using Atlas; do not configure a hosting platform. The instructor's shipping requirement asks for a public URL, so that course submission item remains incomplete unless the instructor waives it. Compass screenshot evidence is still missing as detailed in [COURSE_REQUIREMENTS.md](COURSE_REQUIREMENTS.md).
+**Final demonstration decision:** keep the application local at `http://localhost:3000` using Atlas; do not configure a hosting platform. The instructor's shipping requirement asks for a public URL, so that course submission item remains incomplete unless the instructor waives it. The student reports capturing nine recommended Compass screenshots, but the files were not present in this workspace to inspect or include; see [COURSE_REQUIREMENTS.md](COURSE_REQUIREMENTS.md).
 
 ### Milestone H.3 — Atlas account replacement
 

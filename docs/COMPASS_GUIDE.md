@@ -2,8 +2,10 @@
 
 ## Current status as of 2026-12-08
 
+Final student confirmation: Compass document insertion and query exercises are complete; all ten trailers, all 16 regular-user checks, administrator login/dashboard, and temporary-title CRUD passed; and the temporary CRUD title was deleted. The student reports capturing nine recommended Compass screenshots, but no image files were available in this workspace to inspect. The later student confirmation supersedes earlier procedural notes below that described CRUD/query work as pending; those steps remain reference material and must not be repeated against Atlas.
+
 - The user identifies the Atlas project as **Netflix Clone**. Milestone F.4 verified the exact host `netflix-clone-cluster.6aqw5kt.mongodb.net`, database `netflix_clone_db`, the then-current database user and its `readWrite` scope. In Milestone H.3 the old user was retired and replaced by `netflix_db_user`; the read-only preflight verified the new authenticated identity on `admin` with exactly `readWrite` on `netflix_clone_db`, all required indexes, and transaction-eligible replica-set metadata. No transaction was executed.
-- Read-only Atlas verification confirmed 10 titles (5 movies, 5 TV shows), 6 accounts (including 1 administrator), and 5 valid watchlist relationships. The student reports manually completing Compass document insertion and query exercises. No Compass screenshots are present in the project evidence folder, so screenshot evidence is still missing.
+- Read-only Atlas verification confirmed 10 titles (5 movies, 5 TV shows), 6 accounts (including 1 administrator), and 5 valid watchlist relationships. The student reports completing Compass document insertion/query exercises and capturing nine recommended database screenshots. No screenshot files were present in the project workspace during finalization, so they were not inspected or added to the submission evidence folder.
 - Compass was not detected at checked executable paths, running-process list, or Windows uninstall registry. The user reports a successful Compass connection; install status is not independently confirmed on this Windows environment.
 - `.env` is Git-ignored and contains the private Atlas URI and a separate session secret. Never send the URI, password, or session secret in chat or screenshots.
 - The instructor photos require a server-rendered Express/EJS MVC app and a MongoDB Atlas/Compass exercise: collection design, fields/rules/references, 5–10 realistic documents per collection, query work, and screenshots. The selected course data is 10 titles, 5 users, 5 watchlists.
@@ -68,9 +70,9 @@ Compass was not found installed. Install the full edition from the [official dow
 
 ## 4. Insert the course documents manually
 
-Use the prepared files in `docs/compass/`: `titles.sample.json`, `users.sample.json`, `watchlists.sample.json`. They are arrays of MongoDB Extended JSON, have fixed valid `$oid` references, schema field names, numeric years/seasons/runtimes, arrays, booleans and `$date` timestamps. User emails use the synthetic `@example.edu` domain. Each `passwordHash` is a bcrypt `$2a$12$` hash created from a random password that was discarded; those sample users cannot sign in. The poster and 11-character trailer reference formats are valid. They do not prove trailer playback.
+The student reports that the instructor's manual document entry is complete; do not repeat imports against Atlas. The prepared reference files in `docs/compass/` contain schema-shaped example data. For submission safety, the five sample user `passwordHash` values are redacted placeholders, not usable hashes or login credentials. The student's Atlas documents are separate from those local examples.
 
-For the instructor's *manual document entry* requirement, insert each document separately:
+The original insertion procedure follows for reference only. It is not an instruction to rerun the already completed Compass exercise:
 
 1. In `titles`, choose **Add Data → Insert Document → JSON**. Copy one object at a time from `titles.sample.json`, including the `$oid` and `$date` values, click **Insert**, and repeat until all 10 are inserted.
 2. Create `users` and repeat with the five objects in `users.sample.json`.
@@ -155,7 +157,7 @@ The instructor explicitly requires screenshots of data in Compass but gives no e
 11. Temporary CRUD insert, updated field, and deleted result, if CRUD screenshots are assigned; then show title count restored to 10.
 12. Application homepage/API response backed by hosted titles.
 
-Take user collection screenshots only with a projection such as `{ name: 1, email: 1, role: 1, _id: 0 }`; this excludes `passwordHash`. Screenshots were not available to inspect in this submission review.
+Take user collection screenshots only with a projection such as `{ name: 1, email: 1, role: 1, _id: 0 }`; this excludes `passwordHash`. The student reports capturing nine recommended database screenshots, but no screenshot files were available in the repository to inspect during finalization.
 
 ## 9. Common connection errors
 

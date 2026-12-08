@@ -1,5 +1,9 @@
 # Testing and verification
 
+## Final student-confirmed acceptance — 2026-12-08
+
+The student confirms that all ten trailers played with audio and video; all 16 regular-user acceptance checks passed; administrator login, dashboard, and catalogue Create/Read/Update/Delete passed using a temporary title that was then deleted; and the MongoDB Compass insertion and query exercises were completed. The student also confirms capturing nine recommended Compass screenshots. The screenshot files were absent from this workspace, so their contents were not inspected. Temporary QA records were removed, and the student confirmed restarting the app after Atlas credential replacement with the server reporting `http://localhost:3000`. These results supersede earlier milestone entries below that marked trailer playback or administrator CRUD as pending; the earlier entries remain as historical records of what had been verified at those dates. Public deployment remains intentionally skipped, so the instructor's public-URL requirement is incomplete unless waived.
+
 ## Unit and mounted-route checks
 
 The final Milestone E offline run of `npm test` reports **34 tests: 23 passed, 0 failed, 11 skipped**. Those 11 cases are explicitly gated database tests and are counted separately from the executed DB run below. The other checks use no database and cover schemas, validation, search filter construction/escaping, seed guards and sample relationships, authentication handlers, CSRF, watchlist response mapping, mounted admin API validation, malformed/oversized JSON, safe errors, catalogue empty states, access denial, and client-side behavior.
@@ -138,6 +142,6 @@ Before G.3 documentation edits, `.env` remained ignored and untracked, the workt
 
 - The student chose a local demonstration at `http://localhost:3000` using Atlas; public hosting is intentionally skipped. The instructor explicitly asks for a public URL, so this course requirement remains incomplete unless waived.
 - H.3 read-only Atlas checks confirmed the replacement account, `admin` authentication database, `readWrite` scope on `netflix_clone_db`, all required unique indexes, transaction-eligible topology and counts of 10 titles, 6 accounts, and 5 valid watchlist relationships. No transaction was executed.
-- The student reports completing Compass insertion/query exercises and final browser acceptance. The original instructor images were inspected during I.1. No Compass screenshots were found in the repository or empty `submission-evidence/database` folder.
+- The student reports completing Compass insertion/query exercises and final browser acceptance, and capturing nine recommended database screenshots. The original instructor images were inspected during I.1, but no screenshot files were available in the repository or `submission-evidence/database` for inspection.
 - The student confirms administrator catalogue Create, Read, Update and Delete using a temporary title, which was then deleted. The student also confirms a successful application restart after Atlas credential replacement; the server reported listening on `http://localhost:3000`. These checks were not repeated for I.1. The exact requirement/evidence matrix is in [COURSE_REQUIREMENTS.md](COURSE_REQUIREMENTS.md).
 - No tests or browser checks were repeated for I.1.

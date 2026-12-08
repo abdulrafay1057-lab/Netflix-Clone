@@ -22,11 +22,11 @@ users (1) ────< watchlists >──── (1) titles
 | `role` | String | `user` or `admin`; public registrations always set `user` |
 | `createdAt`, `updatedAt` | Date | Mongoose timestamps |
 
-Example (hash intentionally abbreviated for documentation):
+Example (hash value intentionally redacted from the submission documentation):
 
 ```javascript
 { _id: ObjectId("665000000000000000000001"), name: "Demo Reader 01",
-  email: "demo-reader-01@screen-shelf.local", passwordHash: "$2b$12$…",
+  email: "demo-reader-01@screen-shelf.local", passwordHash: "[REDACTED SAMPLE HASH]",
   role: "user", createdAt: ISODate("2026-12-07T00:00:00Z") }
 ```
 
@@ -81,7 +81,7 @@ Compound unique index `{ user: 1, title: 1 }` prevents saving a title twice. Whe
 
 PowerShell Compass preparation example: set `NODE_ENV`, `MONGODB_URI`, `SEED_DATABASE_NAME`, and `CONFIRM_DEVELOPMENT_SEED` as shown in the README, then run `npm run seed` only against an explicitly disposable development database. The standalone sanitized samples are made with `npm run samples:compass` and saved in `docs/compass/`: import `users.sample.json` and `titles.sample.json` before `watchlists.sample.json`. Compass JSON import supports Extended JSON `$oid` values. These files are sample preparation, not proof the manual Compass exercise was performed. The manual exercise requires importing/creating and inspecting records with the student's own Compass session and capturing genuine screenshots. No fake `sessions` rows are supplied; `connect-mongo` creates session documents after real authentication. The course's three application collections are `users`, `titles`, and `watchlists`.
 
-To inspect through Compass, choose either manual import from the sanitized JSON files or the authorized course seed on your own disposable development database. Inspect collection documents, references, and indexes; run filters in `DATABASE_QUERIES.md`; capture genuine screenshots of each collection, a filtered title query, and a populated watchlist. Never include credentials in screenshots. Atlas access and screenshots remain pending.
+The student reports completing Compass document insertion and query exercises. H.3 read-only Atlas checks later verified 10 titles, 6 accounts and 5 valid watchlist relationships. The student reports capturing nine recommended Compass screenshots, but no image files were available in this workspace to inspect. Never include credentials, password hashes, or session information in submitted screenshots.
 
 ### Milestone E local results (2026-12-07)
 

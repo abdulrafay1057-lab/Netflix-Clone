@@ -2,7 +2,11 @@
 
 > Historical Milestone C findings and their then-current verification are preserved below. The Milestone E addendum at the end records the completed local MongoDB verification and supersedes the earlier pending database statements.
 
-## 1. Overall verdict
+## Final project status — 2026-12-08
+
+The student confirms the ten trailers play with audio and video; all 16 regular-user acceptance checks passed; administrator login, dashboard and CRUD passed; the temporary CRUD title and QA records were removed; Compass insertion and query exercises were completed; nine recommended database screenshots were captured; and the application restarted after credential replacement and reported listening at `http://localhost:3000`. The screenshot files were not available in this workspace to inspect or include, so their contents are not verified here. Public deployment is intentionally skipped, and the instructor's public-URL requirement remains incomplete unless an exemption is granted. See `COURSE_REQUIREMENTS.md` and `SUBMISSION_CHECKLIST.md`.
+
+## 1. Overall verdict (Milestone C — historical)
 
 **PASS WITH CONDITIONS.** The source corrections, seed preparation, sample files, documentation and available local checks are complete. Real transaction/concurrency checks, the database seed, Compass screenshots, browser review and external course deliverables remain pending and are not represented as complete.
 
@@ -223,6 +227,6 @@ The focused database guard run passed all 3 selected tests, including the local-
 ## Milestone I.1 — university submission readiness (2026-12-08)
 
 - The student selected a local final demonstration at `http://localhost:3000` with MongoDB Atlas and intentionally skipped public deployment. The instructor's shipping row explicitly requests a public URL; that course requirement is therefore incomplete unless the instructor waives it.
-- The original two instructor requirement images were inspected. The compliance matrix and evidence inventory are in `COURSE_REQUIREMENTS.md`. The repository's `submission-evidence/database` folder is empty; no Compass screenshots were present in the repository image inventory.
+- The original two instructor requirement images were inspected. The compliance matrix and evidence inventory are in `COURSE_REQUIREMENTS.md`. The student reports capturing nine recommended Compass screenshots, but the files were not available in the repository to inspect or include.
 - The student reports completing Compass document insertion/query exercises and final browser acceptance. H.3 separately verified 10 Atlas titles, 6 accounts, 5 valid watchlist relationships, the current restricted Atlas identity/indexes, and transaction-topology capability without running a transaction.
 - The student confirms manual administrator Create, Read, Update and Delete using a temporary title that was subsequently deleted. The student also confirms restarting the application after Atlas credential replacement and seeing the server report `http://localhost:3000`. No regression, browser, or Atlas checks were repeated during I.1; only documentation was updated.

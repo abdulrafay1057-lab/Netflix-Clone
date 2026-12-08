@@ -5,7 +5,7 @@
     },
     "name": "Course Reader 01",
     "email": "course-reader-01@example.edu",
-    "passwordHash": "$2a$12$UK.8GzmNb/6wHssgjpXlO.pqUGPcmH5J/3zhubrsiNkOLrIo9LEKe",
+    "passwordHash": "[REDACTED SAMPLE HASH]",
     "role": "user",
     "createdAt": {
       "$date": "2026-12-07T18:20:58.973Z"
@@ -21,7 +21,7 @@
     },
     "name": "Course Reader 02",
     "email": "course-reader-02@example.edu",
-    "passwordHash": "$2a$12$45kE8PqepvZP8zcctmAE5.WRkwtyBT17oehYKV3EZp6YBTKnJU2Nu",
+    "passwordHash": "[REDACTED SAMPLE HASH]",
     "role": "user",
     "createdAt": {
       "$date": "2026-12-07T18:20:58.973Z"
@@ -37,7 +37,7 @@
     },
     "name": "Course Reader 03",
     "email": "course-reader-03@example.edu",
-    "passwordHash": "$2a$12$RhausWKYa/vhPV2nLLOXQet0BGkIbSaEcOaMy/l2JvIlBbXqTofm.",
+    "passwordHash": "[REDACTED SAMPLE HASH]",
     "role": "user",
     "createdAt": {
       "$date": "2026-12-07T18:20:58.973Z"
@@ -53,7 +53,7 @@
     },
     "name": "Course Reader 04",
     "email": "course-reader-04@example.edu",
-    "passwordHash": "$2a$12$jFOHudowz1TWMHLfjheMWeNdmSvULTJ9YLgYgXMOrRffAJMsIONKG",
+    "passwordHash": "[REDACTED SAMPLE HASH]",
     "role": "user",
     "createdAt": {
       "$date": "2026-12-07T18:20:58.973Z"
@@ -69,7 +69,7 @@
     },
     "name": "Course Reader 05",
     "email": "course-reader-05@example.edu",
-    "passwordHash": "$2a$12$brGF1sK0uZEg9yaVPV0QeOdTFGyTku3fqDnUYv7mjb1Iu9G7RpBwa",
+    "passwordHash": "[REDACTED SAMPLE HASH]",
     "role": "user",
     "createdAt": {
       "$date": "2026-12-07T18:20:58.973Z"
