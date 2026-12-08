@@ -1,12 +1,12 @@
 # MongoDB Atlas and Compass course exercise
 
-## Status on 2026-12-07
+## Current status as of 2026-12-08
 
-- Milestone F.1 target: a separate Atlas project named **Netflix Clone**, cluster `netflix-clone-cluster` (M0 Free), database `netflix_clone_db`, and dedicated user `netflix_app_user`. Setup and connection remain pending; no Hostel Management System project or resource has been accessed.
-- MongoDB Compass is not installed in the checked Windows locations. Install the full Windows Compass edition from the [official MongoDB download page](https://www.mongodb.com/try/download/compass); the Readonly edition cannot complete the required inserts/updates/deletes.
-- A private, Git-ignored `.env` exists. Its URI is a placeholder until the Netflix Clone cluster is configured; the session secret is generated separately for this project. Never send the URI, password, or session secret in chat or screenshots.
+- The user identifies the Atlas project as **Netflix Clone**. Milestone F.4 read-only preflight connected to exact host `netflix-clone-cluster.6aqw5kt.mongodb.net`, database `netflix_clone_db`, and authenticated `netflix_app_user` with exactly `readWrite` on that database. Required unique indexes and replica-set/logical-session support were verified. No transaction was executed.
+- The app was started against Atlas and read-only HTTP checks returned 10 titles (5 movies, 5 TV shows). The user reports manual Compass verification of 10 titles, 5 users, 5 watchlists, and all five watchlist relationships via aggregation. Screenshots and assigned query exercises have not been reviewed or claimed.
+- Compass was not detected at checked executable paths, running-process list, or Windows uninstall registry. The user reports a successful Compass connection; install status is not independently confirmed on this Windows environment.
+- `.env` is Git-ignored and contains the private Atlas URI and a separate session secret. Never send the URI, password, or session secret in chat or screenshots.
 - The instructor photos require a server-rendered Express/EJS MVC app and a MongoDB Atlas/Compass exercise: collection design, fields/rules/references, 5–10 realistic documents per collection, query work, and screenshots. The selected course data is 10 titles, 5 users, 5 watchlists.
-- Local Milestone E verified the sample seed separately. No Atlas result is implied by that local verification.
 
 ## 1. Create the Atlas project and free cluster
 
@@ -155,7 +155,7 @@ Capture real screenshots yourself after the corresponding task succeeds. Use a w
 11. Temporary CRUD insert, updated field, and deleted result, if CRUD screenshots are assigned; then show title count restored to 10.
 12. Application homepage/API response backed by hosted titles.
 
-Take user collection screenshots only with a projection such as `{ name: 1, email: 1, role: 1, _id: 0 }`; this excludes `passwordHash`. No Atlas or Compass screenshots have been created in this milestone.
+Take user collection screenshots only with a projection such as `{ name: 1, email: 1, role: 1, _id: 0 }`; this excludes `passwordHash`. No screenshots were reviewed or verified in Milestone F.4.
 
 ## 9. Common connection errors
 
@@ -168,4 +168,4 @@ Take user collection screenshots only with a projection such as `{ name: 1, emai
 
 ## 10. Reproducibility and boundaries
 
-Local regression commands and the exact `SCREEN_SHELF_TEST_*` variables are in [TESTING.md](TESTING.md). Keep those variables pointed to `127.0.0.1:27019/screen_shelf_test`; they are not Atlas variables. The current Atlas check is read-only. It does not prove database write privileges or run a transaction. No Atlas configuration, Compass connection, sample insert, index creation, application startup against Atlas, screenshot, deployment, or public push is claimed.
+Local regression commands and the exact `SCREEN_SHELF_TEST_*` variables are in [TESTING.md](TESTING.md). Keep those variables pointed to `127.0.0.1:27019/screen_shelf_test`; they are not Atlas variables. The Atlas preflight is read-only. It does not prove transaction execution. Milestone F.4 performed no seed/import, course-record update, deployment, or public push.

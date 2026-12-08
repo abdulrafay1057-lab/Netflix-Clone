@@ -62,7 +62,7 @@ Additional checks in the Milestone C run: Node syntax check on every project Jav
 
 ## Manual browser checklist
 
-The in-app browser could not reach a database-free local preview on `127.0.0.1:4173` (connection timed out). No Atlas or database connection was attempted. Once the preview can be opened in a browser, check:
+In the earlier 2026-12-07 browser attempt, the in-app browser could not reach a database-free local preview on `127.0.0.1:4173` (connection timed out); that attempt did not access Atlas. Once the preview can be opened in a browser, check:
 
 1. At 375, 768, 1024, and 1440 px: home, movies, TV, details, login/register and admin form layout; keyboard focus visibility and navigation.
 2. Search `Stranger`, `Action`, and `Comedy`; combine genre/type; submit whitespace; type quickly to check debounce and stale-response cancellation.
@@ -71,8 +71,16 @@ The in-app browser could not reach a database-free local preview on `127.0.0.1:4
 5. Save a title twice, remove it twice, and try to remove another user's link; confirm the documented statuses and ownership.
 6. Test registration, login/session persistence/logout, CSRF failure, guest and standard-user admin denial, and administrator CRUD.
 
-CSS build succeeded (the bundled Browserslist database emitted an outdated-data notice). Node syntax, EJS compilation, poster reference, and Compass sample checks are recorded in the Milestone E report. No browser, Atlas, Compass GUI, embedded playback, or public deployment was verified here. Local transactions do not complete the instructor's Atlas/Compass submission tasks.
+CSS build succeeded (the bundled Browserslist database emitted an outdated-data notice). Node syntax, EJS compilation, poster reference, and Compass sample checks are recorded in the Milestone E report. That earlier run did not verify a browser, Atlas, Compass GUI, embedded playback, or public deployment. Local transactions do not complete the instructor's Atlas/Compass submission tasks.
 
 ## Atlas connectivity preflight (read-only)
 
 After configuring `.env` with the new Netflix Clone URI, `node scripts/checkAtlasConnection.js` requires the exact cluster host `netflix-clone-cluster.6aqw5kt.mongodb.net`, actual database `netflix_clone_db`, authenticated user `netflix_app_user`, and exactly the `readWrite` role on that database. It performs a `ping`, reads `hello` topology metadata, lists existing collection names, reads required unique indexes when collections exist, and starts/ends a session. It prints no URI, password, or username and performs no writes. Replica-set and logical-session metadata indicates transaction topology eligibility; it does not prove a transaction commit. Never run `npm run test:integration` against Atlas; that suite still accepts loopback hosts only.
+
+### Milestone F.4 — Atlas-backed application startup (2026-12-08)
+
+The read-only preflight connected to the exact guarded host and reported `connected: true`, actual database `netflix_clone_db`, the expected authenticated user, and exactly one authenticated role: `readWrite` on `netflix_clone_db`. All three collections (`titles`, `users`, `watchlists`) existed. Required unique indexes were present: email, slug, and compound user/title (`missing: 0` for each). `hello` reported a replica set, logical sessions, and writable primary, so the topology is transaction-eligible. No transaction was executed. The preflight reported `writesPerformed: false`.
+
+The app started with the existing `npm start` script at `http://localhost:3000`. Read-only HTTP smoke checks returned: title API 200 with 10 records, movie API 200 with 5, TV API 200 with 5, search API 200 with a match, live-title details 200 with matching title content; homepage, movies, TV shows, login, registration 200; CSS, JavaScript, and a poster asset 200. Unauthenticated `/my-list` redirected to login (302), and `/api/watchlist` returned 401. The API controller uses Mongoose `Title.find()` and the details page loads by the live API title ID, confirming the response came from the configured Atlas catalogue rather than a mock. No create/update/delete endpoint was called.
+
+Manual Compass results (reported by the user): 10 titles, 5 users, 5 watchlists, with all five watchlist references checked through aggregation. The preflight independently confirmed collection names and indexes, while the HTTP API independently confirmed title counts. Compass screenshots and the assigned query exercise were not reviewed or claimed. Compass executable/process/registry checks did not detect an installation on this Windows environment; the AppX package query was denied by Windows access controls. No remote integration suite or browser acceptance test was run.

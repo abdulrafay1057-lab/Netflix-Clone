@@ -1,6 +1,6 @@
 # Database design
 
-Screen Shelf uses MongoDB with Mongoose. The application has three course collections: `users`, `titles`, and `watchlists`. Milestone E verified these schemas and indexes against a local MongoDB 9.0.8 replica set. Atlas is not yet configured and no Atlas connection was made. Follow [COMPASS_GUIDE.md](COMPASS_GUIDE.md) for the remote course exercise; the local results do not satisfy it.
+Screen Shelf uses MongoDB with Mongoose. The application has three course collections: `users`, `titles`, and `watchlists`. Milestone E verified these schemas and indexes against a local MongoDB 9.0.8 replica set. Milestone F.4 also verified the isolated Netflix Clone Atlas connection and required unique indexes; the user separately reports Compass data and relationship checks. See [COMPASS_GUIDE.md](COMPASS_GUIDE.md) and [TESTING.md](TESTING.md) for the evidence boundaries.
 
 ## Relationship diagram
 

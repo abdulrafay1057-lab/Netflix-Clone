@@ -189,3 +189,10 @@ The focused database guard run passed all 3 selected tests, including the local-
 - The read-only preflight was invoked with process-level `MONGODB_URI` overrides removed, but `.env` still contained placeholder syntax and no `SESSION_SECRET`. It refused before attempting a network connection. A new local 64-character session secret was generated; the URI remains user-configured data and was not overwritten.
 - No Atlas credentials, project resources, or Hostel Management System resources were accessed. No database writes occurred. The authenticated user, effective permissions, replica-set/session support, and actual connectivity remain unverified.
 - Compass was not found at checked executable locations or in the Windows uninstall registry.
+
+## Milestone F.4 — Atlas-backed application startup (2026-12-08)
+
+- The read-only preflight connected to the exact guarded Atlas host, confirmed database `netflix_clone_db`, authenticated user `netflix_app_user`, and exactly one role `readWrite` on that database. It found `titles`, `users`, and `watchlists`; all three required unique-index checks reported zero missing indexes. Replica-set, logical-session, and writable-primary fields were true, making the topology transaction-eligible; no transaction was executed and the preflight performed no writes.
+- The app started with `npm start` at `http://localhost:3000`. The Atlas-backed title API returned 10 titles (5 movies, 5 TV); live details, search, page routes, static assets, and unauthenticated access guards passed targeted HTTP checks.
+- The user reports Compass verified 10 titles, 5 users, 5 watchlists, and all five relationships through aggregation. Screenshots and the assigned query exercise were not reviewed or claimed. Compass availability was not independently confirmed by executable/process/registry checks; a Windows AppX query was denied.
+- No seed, import, course-document update, remote integration test, browser acceptance test, or deployment was performed. Administrator provisioning was not run; use a new, unused email with the private PowerShell command in the completion report.
