@@ -204,3 +204,10 @@ The focused database guard run passed all 3 selected tests, including the local-
 - Layouts were checked at 375, 768, 1024 and 1440 px, including the registration form. No horizontal overflow or confirmed visual defect was found. Admin table/CRUD remained untested because no admin account was created.
 - All ten current title trailer dialogs opened and exposed their configured YouTube fallback. Atlas displayed the official Netflix video identity and player controls, but playback progress was not confirmed. The remaining nine embeds did not expose player controls/title in this browser, so their playback is unconfirmed. Close restored opener focus and cleared the Atlas iframe source.
 - Targeted administrator regression passed; no full suite, remote integration, seed, CSS rebuild, Compass insertion exercise, or deployment was run. Remaining manual items are listed in `docs/TESTING.md`.
+
+## Milestone G.2 — final functional acceptance (2026-12-08)
+
+- The student reports personally confirming actual audio and video playback for all ten Atlas-backed title trailers. Playback was not repeated during G.2.
+- Targeted existing app tests passed for rendered catalogue empty/404 states and CSRF, authentication, and guest admin protection (2 passed). Read-only live HTTP checks returned 200 for login, registration, and the trailer-player asset, and 302 for guest `/admin`, `/profile`, and `/my-list`. Browser automation was unavailable, so these are HTTP results, not visual browser results.
+- A read-only Atlas count check confirmed `netflix_clone_db` contains 10 titles, 5 users, and 5 watchlists; no temporary browser-QA account matching the prior test identity remains. G.2 performed no database writes. No user, title, or watchlist records were changed.
+- The README now provides a private PowerShell prompt for administrator provisioning and notes that existing emails are rejected. The remaining admin/user/watchlist/modal-closing acceptance steps are in `docs/TESTING.md`; no administrator credentials were requested or entered, no temporary records were created, and no deployment or push occurred.

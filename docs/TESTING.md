@@ -95,6 +95,24 @@ Responsive layout was measured at 375, 768, 1024 and 1440 px for catalogue and r
 
 `tests/corrections.test.js` has a focused regression test that existing-email rejection in `scripts/createAdmin.js` neither saves nor changes an existing account. It passed via `node --test --test-name-pattern="administrator provisioning rejects an existing email" tests/corrections.test.js`; `node --check scripts/createAdmin.js` also passed. No database integration suite, seed, or styling rebuild was run.
 
+### Milestone G.2 — final functional acceptance (2026-12-08)
+
+**User-confirmed:** the student manually verified actual audio and video playback for each of the ten Atlas titles. Playback was not repeated for G.2; see [ASSET_SOURCES.md](ASSET_SOURCES.md). **Automated:** focused existing app tests passed for server-rendered empty states/404s and CSRF/authentication/guest admin protection (2 passed). Read-only GETs to the live app returned login/register 200, the player script 200, and guest `/admin`, `/profile`, and `/my-list` redirects (302). A narrowly scoped, read-only Atlas query confirmed `netflix_clone_db`: 10 titles, 5 users, 5 watchlists, and 0 users matching the prior temporary browser-QA identity. This milestone performed no Atlas writes; the earlier temporary test user had been removed in G.1. **Browser:** no browser acceptance was performed in this turn. The browser bridge failed initialization, so these route checks are HTTP checks rather than visual browser checks. Private administrator login and all actions below remain pending manual browser confirmation.
+
+#### Browser acceptance checklist
+
+Create the administrator privately with the PowerShell prompt in the README, using a new unused email. Do not share the password. Use unique temporary catalogue data only and delete it at the end.
+
+- [ ] Sign in as administrator; open the dashboard and confirm administrator navigation and catalogue list.
+- [ ] While signed in as a standard user, directly visit `/admin` and attempt an admin API action; confirm access is denied. Confirm guest access is also denied.
+- [ ] Create a temporary title with a unique G.2 QA name; confirm it appears in catalogue/search. Edit its synopsis or genre and confirm the change. Delete only that temporary title and confirm it no longer appears.
+- [ ] Register a new standard user, sign in, refresh the profile, and confirm the session remains valid. Confirm public registration did not grant administrator access.
+- [ ] Add an existing title to My List. Try adding it again and confirm there is only one relationship. Refresh and sign out/in; confirm the saved title persists.
+- [ ] Remove the title from My List, refresh, and sign out/in; confirm it remains removed.
+- [ ] Log out; directly revisit `/profile`, `/my-list`, `/admin`, and a protected API route; confirm each requires authentication/authorization.
+- [ ] Open a previously verified trailer and close it with Escape, the backdrop, and the close button in separate checks. Confirm both audio and video stop each time. Do not repeat the trailer playback verification.
+- [ ] Confirm temporary title deletion restored the catalogue count, no temporary account remains, and the original five users, five watchlists, and ten titles remain intact.
+
 ### Milestone G.1 — trailer playback correction
 
 Source inspection confirmed Helmet's default `Referrer-Policy: no-referrer`, which conflicts with YouTube's documented requirement for an HTTP Referer; the old modal also created a raw iframe without player events or a timeout. The browser automation bridge failed initialization (`failed to write kernel assets: The system cannot find the path specified`), and requests to the listener on port 3000 timed out; a second app start reported `EADDRINUSE`. Therefore the user-reported continuous loading could not be reproduced in the browser, no console/player network diagnostics were captured, and no actual playback is claimed for any of the ten Atlas titles.

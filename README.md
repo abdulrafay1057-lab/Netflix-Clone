@@ -66,17 +66,25 @@ Open `http://localhost:3000`. For a local Tailwind rebuild use `npm run build:cs
 
 ### Provision an administrator
 
-Set these environment variables privately (do not commit them), then run `npm run admin:create`:
+Use an unused email. Enter credentials privately in PowerShell; the password prompt is masked, the password is held only in the process environment for the command, then cleared. The script rejects an existing email and never promotes or overwrites that account:
 
 ```powershell
-$env:ADMIN_NAME = 'Course Administrator'
-$env:ADMIN_EMAIL = 'admin@example.edu'
-$env:ADMIN_PASSWORD = 'Use-a-unique-16+-character-password'
-npm run admin:create
-Remove-Item Env:ADMIN_NAME,Env:ADMIN_EMAIL,Env:ADMIN_PASSWORD
+$env:ADMIN_NAME = Read-Host 'Administrator name'
+$env:ADMIN_EMAIL = Read-Host 'New, unused administrator email'
+$securePassword = Read-Host 'Administrator password (16+ characters, letters and numbers)' -AsSecureString
+$passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+try {
+    $env:ADMIN_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
+    npm run admin:create
+}
+finally {
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($passwordPointer)
+    $securePassword.Dispose()
+    Remove-Item Env:ADMIN_NAME, Env:ADMIN_EMAIL, Env:ADMIN_PASSWORD -ErrorAction SilentlyContinue
+}
 ```
 
-The script hashes the password and creates or promotes that account. Public registration always assigns the `user` role.
+The script hashes the password and creates a new administrator only. Public registration always assigns the `user` role.
 
 ## Pages and REST API
 
@@ -86,7 +94,7 @@ JSON: `GET /api/titles`, `GET /api/titles/search`, `GET /api/titles/:id`, `GET/P
 
 ## Database and Compass
 
-Schema, fields, constraints, relationships, and local MongoDB results are in [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md). The Atlas and manual Compass exercise is in [docs/COMPASS_GUIDE.md](docs/COMPASS_GUIDE.md), with query filters and Mongoose equivalents in [docs/DATABASE_QUERIES.md](docs/DATABASE_QUERIES.md). All 17 catalogue records have official trailer references; their publisher and season context, source verification and untested embed status are recorded in [docs/ASSET_SOURCES.md](docs/ASSET_SOURCES.md).
+Schema, fields, constraints, relationships, and local MongoDB results are in [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md). The Atlas and manual Compass exercise is in [docs/COMPASS_GUIDE.md](docs/COMPASS_GUIDE.md), with query filters and Mongoose equivalents in [docs/DATABASE_QUERIES.md](docs/DATABASE_QUERIES.md). All 17 catalogue records have official trailer references; their publisher and season context, source verification, and playback verification status are recorded in [docs/ASSET_SOURCES.md](docs/ASSET_SOURCES.md).
 
 ## Test
 
