@@ -1,10 +1,10 @@
-# Viva guide: explaining Screen Shelf
+# Viva guide: explaining Netflix Clone
 
 ## How the application starts
 
 `server.js` loads `.env`, calls `connectDatabase()` from `config/db.js`, creates the Express app from `app.js`, and listens on `PORT`. Node.js runs JavaScript outside the browser and provides the server runtime and built-in modules. Express handles HTTP requests and responses.
 
-`app.use()` adds middleware in order. Screen Shelf uses it for security headers, request body parsing, static assets, sessions, loading the current account, CSRF checks, routes, and final error handling. A route matches a URL and HTTP method; a route handler/controller decides what data to load and what response to send.
+`app.use()` adds middleware in order. Netflix Clone uses it for security headers, request body parsing, static assets, sessions, loading the current account, CSRF checks, routes, and final error handling. A route matches a URL and HTTP method; a route handler/controller decides what data to load and what response to send.
 
 ## MVC and server-rendered pages
 

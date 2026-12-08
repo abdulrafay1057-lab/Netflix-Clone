@@ -127,7 +127,7 @@ Expected counts are 10, 5 and 5. Choose an actual Compass `_id` and check `/api/
 The `admin:create` script reads `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` from the environment plus `MONGODB_URI` from `.env`; password length must be at least 16 characters. Capture the initial five-user evidence first. Use an unused email and a private password; don't reuse one of the five sample addresses because the script promotes and resets any existing matching account.
 
 ```powershell
-$env:ADMIN_NAME = 'Screen Shelf Administrator'
+$env:ADMIN_NAME = 'Netflix Clone Administrator'
 $env:ADMIN_EMAIL = 'your-new-unused-address@example.edu'
 $secure = Read-Host 'Enter a new private administrator password (16+ chars)' -AsSecureString
 $env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $secure).Password

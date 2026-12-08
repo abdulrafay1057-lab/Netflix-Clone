@@ -47,15 +47,15 @@
 
     function loadApi(token) {
       if (win.YT?.Player) return Promise.resolve(win.YT);
-      if (!win.__screenShelfYouTubeApiPromise) {
-        win.__screenShelfYouTubeApiPromise = new Promise((resolve, reject) => {
+      if (!win.__netflixCloneYouTubeApiPromise) {
+        win.__netflixCloneYouTubeApiPromise = new Promise((resolve, reject) => {
           let settled = false;
           const finish = (error) => {
             if (settled) return;
             settled = true;
             win.clearTimeout(apiTimer);
             if (error) {
-              win.__screenShelfYouTubeApiPromise = null;
+              win.__netflixCloneYouTubeApiPromise = null;
               reject(error);
             } else resolve(win.YT);
           };
@@ -71,7 +71,7 @@
           doc.head.appendChild(script);
         });
       }
-      return win.__screenShelfYouTubeApiPromise.then(api => {
+      return win.__netflixCloneYouTubeApiPromise.then(api => {
         if (!api?.Player) throw new Error('The YouTube player API did not initialize.');
         return api;
       });

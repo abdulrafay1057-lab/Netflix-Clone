@@ -1,6 +1,6 @@
-# Screen Shelf — CSC 324 Web Application Development
+# Netflix Clone — CSC 324 Web Application Development
 
-Screen Shelf is an unofficial educational movie and TV discovery application. It demonstrates a server-rendered Express/EJS website, MongoDB/Mongoose data, session accounts, Fetch APIs, and a personal watchlist. It is not affiliated with Netflix, does not ask for Netflix credentials, and links only to verified official trailers. It never hosts full films or episodes.
+Netflix Clone is an independent university project for CSC 324 Web Application Development. It demonstrates a server-rendered Express/EJS website, MongoDB/Mongoose data, session accounts, Fetch APIs, and a personal watchlist. It is not affiliated with Netflix, does not ask for Netflix credentials, and links only to verified official trailers. It never hosts full films or episodes.
 
 ## Features
 

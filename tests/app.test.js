@@ -22,7 +22,7 @@ test('Express renders pages, validates title IDs, and returns 404 for unknown ro
   const home=await fetch(base+'/');
   const html=await home.text();
   assert.equal(home.status,200);
-  assert.match(html,/SCREEN<span class="text-white">SHELF<\/span>/);
+  assert.match(html,/NETFLIX <span class="text-white">CLONE<\/span>/);
   assert.match(html,/catalogue is empty/i);
   const movies=await fetch(base+'/movies');
   assert.equal(movies.status,200);
