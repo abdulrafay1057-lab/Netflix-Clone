@@ -2,6 +2,36 @@
 
 Deployment has not been performed. Development uses the separate Netflix Clone Atlas environment. The student reports completing the Compass exercises and local browser acceptance, including administrator login/dashboard and all ten trailer playback checks. See [TESTING.md](TESTING.md) for verified and user-reported details.
 
+## Production readiness requirements
+
+Use Node.js 24 LTS or a newer supported LTS release. The project now declares Node.js `>=24`; Node.js 20 reached end of life on 2026-03-24. [Node.js release schedule](https://nodejs.org/en/about/previous-releases/)
+
+Set these environment variables in the hosting provider's private settings (do not commit them):
+
+| Name | Production setting |
+|---|---|
+| `NODE_ENV` | `production` |
+| `PORT` | Use the port assigned by the host; the application defaults to `3000` when unset. |
+| `MONGODB_URI` | Private SRV URI for `netflix-clone-cluster.6aqw5kt.mongodb.net/netflix_clone_db`, authenticated as `netflix_app_user` with the rotated password. Percent-encode reserved password characters. |
+| `SESSION_SECRET` | Newly generated, unique random secret of at least 32 characters. |
+| `TRUST_PROXY` | Set to `1` only when the app is behind exactly one trusted reverse proxy that sets forwarded headers. Otherwise use `0` or leave unset. |
+
+Do not configure seed variables in production. The Atlas connection guard permits remote access only to the confirmed Netflix Clone hostname and `netflix_clone_db`; preserve that guard. The Atlas IP access list must allow only the host's documented outbound IP address(es), never `0.0.0.0/0`. Confirm the M0 cluster's available connection capacity and provider egress behavior before selecting a host.
+
+Build and start with `npm install` (the `postinstall` hook runs the Tailwind build) and `npm start`. `npm run build:css` is available for an explicit build. The app uses Helmet CSP that permits the YouTube IFrame API script and `youtube-nocookie.com` trailer frames; retain those host-specific directives. CSRF tokens are enforced for unsafe requests. Sessions use the Atlas-backed `sessions` collection with a 14-day TTL and `httpOnly`, `sameSite=lax`, `secure` cookies in production. Use HTTPS and configure `TRUST_PROXY` to match the actual trusted proxy topology so Express recognizes secure requests and cookies.
+
+The server validates a configured `SESSION_SECRET` length and validates the database URI against the fixed Atlas hostname and database before connecting. Database connection failures stop startup. Client errors are generic; unexpected 500 details are logged only on the server. Protect host logs and avoid logging environment values or connection URIs.
+
+### Rotate potentially exposed credentials before deployment
+
+Treat the previously exposed Atlas password and session secret as compromised. Rotation is a required manual step; do not reuse them.
+
+1. Schedule a short maintenance window. In the **Netflix Clone** Atlas project only, prepare a unique new password for `netflix_app_user` while retaining its `readWrite` scope limited to `netflix_clone_db`; do not touch any other project or database. Store the password in a password manager.
+2. Prepare a fresh SRV URI using the same confirmed Netflix Clone host and `/netflix_clone_db`, with the new password URL-encoded. Do not place it in a command, chat, ticket, source file, or screenshot.
+3. Generate a separate random session secret (at least 32 characters; 48 random bytes is suitable). Keep both replacement values ready in a secure password manager before changing Atlas.
+4. Reset the Atlas database user's password, then immediately replace `MONGODB_URI` and `SESSION_SECRET` in the hosting provider's private settings and restart/redeploy the application. Atlas password reset immediately invalidates the old URI, so expect a brief connection interruption. Update the local ignored `.env` only if local development should continue using Atlas.
+5. Changing the session secret invalidates existing signed sessions, so users will need to sign in again. Check connection health and login without printing either value. Remove previous secret values from provider settings and any locations where they were disclosed, if applicable. Never commit `.env` or a secret-bearing deployment file.
+
 Before public deployment, administrator catalogue CRUD is still not explicitly verified. The authorized QA user/watchlist cleanup is complete; the administrator and course data remain intact.
 
 ## Prepare the database
@@ -19,9 +49,9 @@ Public deployment still requires an authorized repository push, a selected host,
 
 1. Push your reviewed project to a GitHub repository using your regular course checkpoints. Verify `.env` is ignored before pushing.
 2. Create a Node.js web service on a host that supports persistent outbound MongoDB TLS connections.
-3. Configure build command `npm install` (the `postinstall` hook builds the local Tailwind stylesheet) and start command `npm start`.
-4. Configure `NODE_ENV=production`, `MONGODB_URI`, `SESSION_SECRET` and any required host port setting. The service reads `PORT` and defaults to 3000.
-5. HTTPS is required in production for `Secure` session cookies. Set `TRUST_PROXY=1` only if your selected host documents a trusted reverse proxy in front of the app; otherwise leave it unset/0.
+3. Use a supported Node.js LTS version 24 or newer. Configure build command `npm install` (the `postinstall` hook builds the local Tailwind stylesheet) and start command `npm start`.
+4. Configure the production variables listed above, including the rotated secrets and host-assigned `PORT`.
+5. HTTPS is required in production for `Secure` session cookies. Set `TRUST_PROXY=1` only for exactly one trusted reverse proxy; otherwise leave it unset/0.
 6. Confirm Atlas permits the hosting service to connect. Avoid opening Atlas to all IPs unless the provider requires it and course policy allows it.
 7. Verify homepage, movie/TV separation, search, details, registration, sign-in, logout, My List ownership, admin access, and trailer fallback using the public HTTPS URL.
 
@@ -33,6 +63,7 @@ Public deployment still requires an authorized repository push, a selected host,
 - **Styles appear unstyled:** check build logs for `npm run build:css` and ensure `public/css/styles.css` is deployed.
 - **Login redirects or CSRF errors:** use the same HTTPS origin and browser session, and do not cache form pages between deployments.
 - **Trailer does not embed:** the official channel may disable embedding or the browser may block third-party media; the page provides an official YouTube fallback link.
+- **Poster asset rights:** the bundled poster files came with the starter project, but their source credits and redistribution licenses were not supplied. Public redistribution rights remain unverified for the entire bundled poster collection. Do not deploy/publish those files until permission is confirmed or the posters are replaced with licensed assets. See [ASSET_SOURCES.md](ASSET_SOURCES.md).
 - **Rate limit differs across app instances:** login and registration limits use process-local memory and reset when the process restarts. This is acceptable for the course's simple single-instance app; multiple instances need a shared limiter store if the deployment requires consistent cross-instance limits.
 
 Do not claim a public URL until a real hosting deployment succeeds.
