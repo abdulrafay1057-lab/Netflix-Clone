@@ -163,17 +163,17 @@ Remaining manual tasks: inspect/import through the student's Compass session and
 
 ### Awaiting user participation
 
-Sign into the existing Atlas account, create the separate Netflix Clone project and a Free cluster only if the Atlas UI confirms it is free, create the `netflix_app_user` scoped to `netflix_clone_db` and current-IP allowlist entry, then place the URI in the ignored `.env` locally. Install the full MongoDB Compass edition if needed. Keep secrets out of chat and screenshots. When ready, run the read-only check before any manual Compass writes. Do not run seed scripts against Atlas.
+Sign into the existing Atlas account, create the separate Netflix Clone project and a Free cluster only if the Atlas UI confirms it is free, configure the dedicated `netflix_db_user` scoped to `netflix_clone_db` and current-IP allowlist entry, then place the URI in the ignored `.env` locally. Install the full MongoDB Compass edition if needed. Keep secrets out of chat and screenshots. When ready, run the read-only check before any manual Compass writes. Do not run seed scripts against Atlas.
 
 ## Milestone F.1 — Separate Netflix Clone Atlas environment (2026-12-07)
 
 ### Current status
 
-**IN PROGRESS — Atlas setup and connection verification are pending.** The approved target is Atlas project `Netflix Clone`, cluster `netflix-clone-cluster` on M0 Free, database `netflix_clone_db`, and database user `netflix_app_user` with only `readWrite` on that database. No Atlas account, project, cluster, or Hostel Management System resource has been accessed in this milestone. The UI must stop if a separate M0 Free cluster is unavailable.
+**IN PROGRESS — Atlas setup and connection verification are pending.** The approved target is Atlas project `Netflix Clone`, cluster `netflix-clone-cluster` on M0 Free, database `netflix_clone_db`, and the dedicated database user with only `readWrite` on that database. No Atlas account, project, cluster, or Hostel Management System resource has been accessed in this milestone. The UI must stop if a separate M0 Free cluster is unavailable.
 
 ### Local isolation changes
 
-- Replaced the superseded course database name in Atlas setup, Compass, deployment, test, and database guidance. `.env.example` now names `netflix_app_user` and the `netflix_clone_db` URI path.
+- Replaced the superseded course database name in Atlas setup, Compass, deployment, test, and database guidance. `.env.example` names the current dedicated user and the `netflix_clone_db` URI path.
 - `config/db.js` validates the URI before connecting. Local MongoDB targets remain available; remote targets must use the exact Atlas host `netflix-clone-cluster.6aqw5kt.mongodb.net` and database `netflix_clone_db`. Other remote hosts, Atlas clusters, and Atlas database names are refused before the application can write.
 - Development seeding now explicitly rejects non-loopback hosts while preserving local development databases. The local integration suite and its `screen_shelf_test` replica-set guard were not changed.
 - `scripts/checkAtlasConnection.js` is read-only and checks connected database, cluster hostname, authenticated username, exact `readWrite` role scope, ping, replica set/session topology, and existing indexes without printing secrets.
@@ -192,7 +192,7 @@ The focused database guard run passed all 3 selected tests, including the local-
 
 ## Milestone F.4 — Atlas-backed application startup (2026-12-08)
 
-- The read-only preflight connected to the exact guarded Atlas host, confirmed database `netflix_clone_db`, authenticated user `netflix_app_user`, and exactly one role `readWrite` on that database. It found `titles`, `users`, and `watchlists`; all three required unique-index checks reported zero missing indexes. Replica-set, logical-session, and writable-primary fields were true, making the topology transaction-eligible; no transaction was executed and the preflight performed no writes.
+- The read-only preflight connected to the exact guarded Atlas host, confirmed database `netflix_clone_db`, authenticated the then-current dedicated user, and exactly one role `readWrite` on that database. It found `titles`, `users`, and `watchlists`; all three required unique-index checks reported zero missing indexes. Replica-set, logical-session, and writable-primary fields were true, making the topology transaction-eligible; no transaction was executed and the preflight performed no writes. Milestone H.3 records the later replacement account and its re-verification.
 - The app started with `npm start` at `http://localhost:3000`. The Atlas-backed title API returned 10 titles (5 movies, 5 TV); live details, search, page routes, static assets, and unauthenticated access guards passed targeted HTTP checks.
 - The user reports Compass verified 10 titles, 5 users, 5 watchlists, and all five relationships through aggregation. Screenshots and the assigned query exercise were not reviewed or claimed. Compass availability was not independently confirmed by executable/process/registry checks; a Windows AppX query was denied.
 - No seed, import, course-document update, remote integration test, browser acceptance test, or deployment was performed. Administrator provisioning was not run; use a new, unused email with the private PowerShell command in the completion report.

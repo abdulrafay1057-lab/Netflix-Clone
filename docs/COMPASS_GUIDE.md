@@ -2,7 +2,7 @@
 
 ## Current status as of 2026-12-08
 
-- The user identifies the Atlas project as **Netflix Clone**. Milestone F.4 read-only preflight connected to exact host `netflix-clone-cluster.6aqw5kt.mongodb.net`, database `netflix_clone_db`, and authenticated `netflix_app_user` with exactly `readWrite` on that database. Required unique indexes and replica-set/logical-session support were verified. No transaction was executed.
+- The user identifies the Atlas project as **Netflix Clone**. Milestone F.4 verified the exact host `netflix-clone-cluster.6aqw5kt.mongodb.net`, database `netflix_clone_db`, the then-current database user and its `readWrite` scope. In Milestone H.3 the old user was retired and replaced by `netflix_db_user`; the read-only preflight verified the new authenticated identity on `admin` with exactly `readWrite` on `netflix_clone_db`, all required indexes, and transaction-eligible replica-set metadata. No transaction was executed.
 - The app was started against Atlas and read-only HTTP checks returned 10 titles (5 movies, 5 TV shows). The user reports manual Compass verification of 10 titles, 5 users, 5 watchlists, and all five watchlist relationships via aggregation. Screenshots and assigned query exercises have not been reviewed or claimed.
 - Compass was not detected at checked executable paths, running-process list, or Windows uninstall registry. The user reports a successful Compass connection; install status is not independently confirmed on this Windows environment.
 - `.env` is Git-ignored and contains the private Atlas URI and a separate session secret. Never send the URI, password, or session secret in chat or screenshots.
@@ -14,11 +14,11 @@
 2. Create a new project named **Netflix Clone**. Keep it separate from the Hostel Management System project; do not open, inspect, reuse, or change that project's resources.
 3. Choose **Create** and select the option explicitly labeled **Free** (currently Atlas calls this an M0 Free cluster). Choose a provider and the closest region Atlas currently offers for Free clusters. Atlas exposes only a subset of regions for Free; stop if the UI offers only a paid tier. Do not enable optional paid backup features or accept an upgrade. Atlas documents one Free cluster per project. [Free cluster setup and current limits](https://www.mongodb.com/docs/atlas/tutorial/deploy-free-tier-cluster/), [Free cluster limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/).
 4. Name the cluster exactly `netflix-clone-cluster`. If Atlas says the account/project cannot create an M0 Free cluster, stop and report that blocker; do not choose a paid tier or modify the Hostel Management System cluster. Wait for deployment to finish.
-5. Under **Security → Database & Network Access → Database Users**, create username `netflix_app_user` with a new, unique, generated password. Assign only built-in **readWrite** on database `netflix_clone_db`; do not use `Atlas admin`, `dbAdmin`, `readWriteAnyDatabase`, or `userAdmin`. If offered **Restrict Access to Specific Clusters**, select only `netflix-clone-cluster`. Save the password in your password manager. [Atlas database users and roles](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/), [readWrite role actions](https://www.mongodb.com/docs/manual/reference/built-in-roles/).
+5. Under **Security → Database & Network Access → Database Users**, use the dedicated username `netflix_db_user` with its private password. Assign only built-in **readWrite** on database `netflix_clone_db`; do not use `Atlas admin`, `dbAdmin`, `readWriteAnyDatabase`, or `userAdmin`. If offered **Restrict Access to Specific Clusters**, select only `netflix-clone-cluster`. Save the password in your password manager. [Atlas database users and roles](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/), [readWrite role actions](https://www.mongodb.com/docs/manual/reference/built-in-roles/).
 6. In this new project's **Security → Network Access → IP Access List**, select **Add My Current IP Address**. This project has its own access list; do not copy or edit the Hostel Management System project's rules. Add only this computer's current IP, preferably as a temporary one-week entry if Atlas offers it. Do not add `0.0.0.0/0`. [Atlas IP access lists](https://www.mongodb.com/docs/atlas/security/ip-access-list/).
 7. In the cluster's **Connect → Drivers → Node.js** dialog, copy the URI locally. Select a driver version compatible with the installed Mongoose/Node packages. Set its path to `/netflix_clone_db` and keep the query options Atlas supplies. Do not paste the URI into chat.
 
-The URI must use username `netflix_app_user` and path `/netflix_clone_db`. This is a new URI for this project's cluster, not the Hostel Management System URI. If the password contains URI-reserved characters, percent-encode those characters in the URI credential portion only; do not encode the entire URI. Keep the password in your password manager and the URI only in the ignored local `.env`. Never paste either into chat.
+The URI must use username `netflix_db_user` and path `/netflix_clone_db`. This is a new URI for this project's cluster, not the Hostel Management System URI. If the password contains URI-reserved characters, percent-encode those characters in the URI credential portion only; do not encode the entire URI. Keep the password in your password manager and the URI only in the ignored local `.env`. Never paste either into chat.
 
 ## 2. Configure the application privately
 
@@ -30,7 +30,7 @@ The ignored `.env` already exists. Open it locally only after the new cluster an
 notepad .env
 ```
 
-Replace the placeholder `MONGODB_URI` with the URI copied from **Netflix Clone → netflix-clone-cluster**. Confirm it uses `netflix_app_user` and `/netflix_clone_db`. Keep `PORT=3000`, `NODE_ENV=development`, and this project's new generated `SESSION_SECRET`. Do not copy `.env.example` over `.env` after this. Confirm it remains ignored:
+Replace the placeholder `MONGODB_URI` with the URI copied from **Netflix Clone → netflix-clone-cluster**. Confirm it uses `netflix_db_user` and `/netflix_clone_db`. Keep `PORT=3000`, `NODE_ENV=development`, and this project's generated `SESSION_SECRET`. Do not copy `.env.example` over `.env` after this. Confirm it remains ignored:
 
 ```powershell
 git check-ignore .env

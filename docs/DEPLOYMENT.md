@@ -2,6 +2,12 @@
 
 Deployment has not been performed. Development uses the separate Netflix Clone Atlas environment. The student reports completing the Compass exercises and local browser acceptance, including administrator login/dashboard and all ten trailer playback checks. See [TESTING.md](TESTING.md) for verified and user-reported details.
 
+### Milestone H.3 — Atlas account replacement
+
+On 2026-12-08, the read-only preflight authenticated the current `netflix_db_user` identity against authentication database `admin`, connected to `netflix_clone_db` on the guarded Netflix Clone hostname, and confirmed exactly `readWrite` on `netflix_clone_db`. Required unique indexes were present on users, titles, and watchlists. The topology reported replica-set, logical-session, and writable-primary support, so it is transaction-eligible; no transaction was run. Separate read-only counts confirmed 10 titles (5 movies, 5 TV shows), 6 accounts (including 1 administrator), and 5 watchlist records whose user and title references all resolve. The preflight and count check performed no writes. The retired database user is no longer used. This confirms topology capability, not transaction execution.
+
+The current environment's startup check found an existing `node server.js` process listening on port 3000. Both `npm start` attempts connected to Atlas successfully using the updated local environment before the HTTP listener returned `EADDRINUSE`; no duplicate server was started. The existing process was not restarted or attributed to this project, so confirm its owner and perform a controlled restart before treating the port-3000 app instance as verified.
+
 ## Production readiness requirements
 
 Use Node.js 24 LTS or a newer supported LTS release. The project now declares Node.js `>=24`; Node.js 20 reached end of life on 2026-03-24. [Node.js release schedule](https://nodejs.org/en/about/previous-releases/)
@@ -12,7 +18,7 @@ Set these environment variables in the hosting provider's private settings (do n
 |---|---|
 | `NODE_ENV` | `production` |
 | `PORT` | Use the port assigned by the host; the application defaults to `3000` when unset. |
-| `MONGODB_URI` | Private SRV URI for `netflix-clone-cluster.6aqw5kt.mongodb.net/netflix_clone_db`, authenticated as `netflix_app_user` with the rotated password. Percent-encode reserved password characters. |
+| `MONGODB_URI` | Private SRV URI for `netflix-clone-cluster.6aqw5kt.mongodb.net/netflix_clone_db`, authenticated as `netflix_db_user` with `authSource=admin` (implicit driver default if omitted). Percent-encode reserved password characters. |
 | `SESSION_SECRET` | Newly generated, unique random secret of at least 32 characters. |
 | `TRUST_PROXY` | Set to `1` only when the app is behind exactly one trusted reverse proxy that sets forwarded headers. Otherwise use `0` or leave unset. |
 
@@ -22,21 +28,20 @@ Build and start with `npm install` (the `postinstall` hook runs the Tailwind bui
 
 The server validates a configured `SESSION_SECRET` length and validates the database URI against the fixed Atlas hostname and database before connecting. Database connection failures stop startup. Client errors are generic; unexpected 500 details are logged only on the server. Protect host logs and avoid logging environment values or connection URIs.
 
-### Rotate potentially exposed credentials before deployment
+### Session-secret rotation before deployment
 
-Treat the previously exposed Atlas password and session secret as compromised. Rotation is a required manual step; do not reuse them.
+The previous Atlas database user was retired and replaced by `netflix_db_user` in Milestone H.3. Its credentials are kept in the ignored local `.env`; the old account was deleted. The previously exposed session secret still needs a fresh production value unless the student has separately confirmed that it was rotated. Do not reuse any exposed secret.
 
-1. Schedule a short maintenance window. In the **Netflix Clone** Atlas project only, prepare a unique new password for `netflix_app_user` while retaining its `readWrite` scope limited to `netflix_clone_db`; do not touch any other project or database. Store the password in a password manager.
-2. Prepare a fresh SRV URI using the same confirmed Netflix Clone host and `/netflix_clone_db`, with the new password URL-encoded. Do not place it in a command, chat, ticket, source file, or screenshot.
-3. Generate a separate random session secret (at least 32 characters; 48 random bytes is suitable). Keep both replacement values ready in a secure password manager before changing Atlas.
-4. Reset the Atlas database user's password, then immediately replace `MONGODB_URI` and `SESSION_SECRET` in the hosting provider's private settings and restart/redeploy the application. Atlas password reset immediately invalidates the old URI, so expect a brief connection interruption. Update the local ignored `.env` only if local development should continue using Atlas.
-5. Changing the session secret invalidates existing signed sessions, so users will need to sign in again. Check connection health and login without printing either value. Remove previous secret values from provider settings and any locations where they were disclosed, if applicable. Never commit `.env` or a secret-bearing deployment file.
+1. Generate a unique random production session secret (at least 32 characters; 48 random bytes is suitable) and store it in a password manager.
+2. Enter it directly into the hosting provider's private `SESSION_SECRET` setting. Do not put it in a command, chat, ticket, source file, or screenshot.
+3. Restart/redeploy the application so it reads the new value. Changing the session secret invalidates existing signed sessions, so users will need to sign in again. Update the local ignored `.env` only if local development should use the new secret.
+4. Remove the previously exposed value from provider settings and any locations where it was disclosed, if applicable. Never commit `.env` or a secret-bearing deployment file.
 
 Before public deployment, administrator catalogue CRUD is still not explicitly verified. The authorized QA user/watchlist cleanup is complete; the administrator and course data remain intact.
 
 ## Prepare the database
 
-1. The separate project `Netflix Clone`, M0 Free cluster `netflix-clone-cluster`, database `netflix_clone_db`, and dedicated `netflix_app_user` were verified in earlier milestones. Never reuse or access Hostel Management System resources.
+1. The separate project `Netflix Clone`, M0 Free cluster `netflix-clone-cluster`, database `netflix_clone_db`, and dedicated `netflix_db_user` were verified in earlier milestones. Never reuse or access Hostel Management System resources.
 2. The database user is restricted to `readWrite` on `netflix_clone_db`; local Atlas access uses the project's current-IP access list. For deployment, add only the hosting service's required egress address(es); never use `0.0.0.0/0` by default.
 3. Keep the local Atlas SRV URI private and URL-encode special characters. Create a separate production secret configuration at the host; do not copy `.env` into Git or a public artifact.
 4. The student reports completing the initial 10-title, 5-user, 5-watchlist Compass exercise and query work. Screenshots were not reviewed here. Do not run a seed script against `netflix_clone_db`.

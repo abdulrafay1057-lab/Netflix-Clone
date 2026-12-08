@@ -41,7 +41,10 @@ test('database target guard isolates remote connections to the confirmed Netflix
  for(const name of ['screen_shelf_test','screen_shelf_dev','screen_shelf_seed_dev','screen_shelf_expanded_dev']) {
   assert.equal(validateDatabaseTarget(`mongodb://127.0.0.1:27017/${name}`).databaseName,name);
  }
- assert.equal(validateDatabaseTarget('mongodb+srv://user:pass@netflix-clone-cluster.6aqw5kt.mongodb.net/netflix_clone_db?retryWrites=true&w=majority').databaseName,'netflix_clone_db');
+ assert.equal(validateDatabaseTarget('mongodb+srv://netflix_db_user:pass@netflix-clone-cluster.6aqw5kt.mongodb.net/netflix_clone_db?retryWrites=true&w=majority').databaseName,'netflix_clone_db');
+ assert.throws(()=>validateDatabaseTarget('mongodb+srv://netflix_app_user:pass@netflix-clone-cluster.6aqw5kt.mongodb.net/netflix_clone_db'),/Refusing Atlas database user/);
+ assert.throws(()=>validateDatabaseTarget('mongodb+srv://other_user:pass@netflix-clone-cluster.6aqw5kt.mongodb.net/netflix_clone_db'),/Refusing Atlas database user/);
+ assert.throws(()=>validateDatabaseTarget('mongodb+srv://netflix_db_user:pass@netflix-clone-cluster.6aqw5kt.mongodb.net/netflix_clone_db?authSource=wrong'),/Refusing Atlas authentication database/);
  assert.throws(()=>validateDatabaseTarget('mongodb+srv://user:pass@netflix-clone-cluster.6aqw5kt.mongodb.net/screen_shelf_course'),/Refusing Atlas database/);
  assert.throws(()=>validateDatabaseTarget('mongodb+srv://user:pass@netflix-clone-cluster.6aqw5kt.mongodb.net/screen_shelf_seed_dev'),/Refusing Atlas database/);
  assert.throws(()=>validateDatabaseTarget('mongodb+srv://user:pass@netflix-clone-cluster.otherhash.mongodb.net/netflix_clone_db'),/Refusing Atlas cluster host/);

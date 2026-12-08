@@ -3,7 +3,8 @@ const mongoose=require('mongoose');
 
 const expectedDatabase='netflix_clone_db';
 const expectedClusterHost='netflix-clone-cluster.6aqw5kt.mongodb.net';
-const expectedUsername='netflix_app_user';
+const expectedUsername='netflix_db_user';
+const expectedAuthDatabase='admin';
 const expectedRole={role:'readWrite',db:expectedDatabase};
 
 async function checkAtlasConnection(){
@@ -25,7 +26,7 @@ async function checkAtlasConnection(){
  const connectionStatus=await db.admin().command({connectionStatus:1,showPrivileges:true});
  const users=connectionStatus.authInfo?.authenticatedUsers||[];
  const roles=connectionStatus.authInfo?.authenticatedUserRoles||[];
- const databaseUserVerified=users.length===1&&users[0].user===expectedUsername;
+ const databaseUserVerified=users.length===1&&users[0].user===expectedUsername&&users[0].db===expectedAuthDatabase;
  const databaseUserScopeVerified=roles.length===1&&roles[0].role===expectedRole.role&&roles[0].db===expectedRole.db;
  const names=new Set(collections.map(collection=>collection.name));
  const indexResults={};
@@ -58,7 +59,7 @@ async function checkAtlasConnection(){
   writesPerformed:false
  },null,2));
  if(mongoose.connection.name!==expectedDatabase)throw new Error('Connected database did not match netflix_clone_db.');
- if(!databaseUserVerified)throw new Error('Authenticated database user did not match netflix_app_user.');
+ if(!databaseUserVerified)throw new Error('Authenticated database user did not match netflix_db_user.');
  if(!databaseUserScopeVerified)throw new Error('Authenticated database user does not have exactly readWrite on netflix_clone_db.');
 }
 

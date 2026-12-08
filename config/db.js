@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 const EXPECTED_ATLAS_DATABASE = 'netflix_clone_db';
 const EXPECTED_ATLAS_HOST = 'netflix-clone-cluster.6aqw5kt.mongodb.net';
+const EXPECTED_ATLAS_USERNAME = 'netflix_db_user';
+const EXPECTED_ATLAS_AUTH_DATABASE = 'admin';
 
 function parseDatabaseTarget(uri) {
   if (!uri || uri.includes('<')) throw new Error('Set MONGODB_URI in .env before starting the application.');
@@ -29,6 +31,13 @@ function validateDatabaseTarget(uri = process.env.MONGODB_URI) {
     }
     if (databaseName !== EXPECTED_ATLAS_DATABASE) {
       throw new Error(`Refusing Atlas database '${databaseName}'. This application may connect remotely only to ${EXPECTED_ATLAS_DATABASE}.`);
+    }
+    if (decodeURIComponent(parsed.username) !== EXPECTED_ATLAS_USERNAME) {
+      throw new Error(`Refusing Atlas database user. Use only ${EXPECTED_ATLAS_USERNAME} for remote connections.`);
+    }
+    const authDatabase = parsed.searchParams.get('authSource');
+    if (authDatabase && authDatabase !== EXPECTED_ATLAS_AUTH_DATABASE) {
+      throw new Error(`Refusing Atlas authentication database. Use only ${EXPECTED_ATLAS_AUTH_DATABASE}.`);
     }
   }
   return { parsed, databaseName };
