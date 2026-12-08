@@ -2,7 +2,7 @@
 
 Deployment has not been performed. Development uses the separate Netflix Clone Atlas environment. The student reports completing the Compass exercises and local browser acceptance, including administrator login/dashboard and all ten trailer playback checks. See [TESTING.md](TESTING.md) for verified and user-reported details.
 
-Before public deployment, administrator catalogue CRUD is still not explicitly verified, and the recent QA user/watchlist cleanup awaits the student's approval. Do not remove the administrator or any course data.
+Before public deployment, administrator catalogue CRUD is still not explicitly verified. The authorized QA user/watchlist cleanup is complete; the administrator and course data remain intact.
 
 ## Prepare the database
 
